@@ -1,0 +1,713 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Filter | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/navbar.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        /* Main Container */
+        .filter-container {
+            max-width: 1100px;
+            margin: 85px auto 50px;
+            padding: 20px;
+        }
+
+        /* Page Heading */
+        .page-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .page-heading h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+        }
+
+        /* Cards */
+        .filter-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        .filter-card h2 {
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+
+        /* Form Controls */
+        textarea,
+        input,
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: var(--card);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+            font-family: monospace;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #16a34a;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: var(--muted);
+        }
+
+        html[data-theme="dark"] input,
+        html[data-theme="dark"] select,
+        html[data-theme="dark"] textarea {
+            color-scheme: dark;
+        }
+
+        html[data-theme="light"] input,
+        html[data-theme="light"] select,
+        html[data-theme="light"] textarea {
+            color-scheme: light;
+        }
+
+        html[data-theme="dark"] select option {
+            background: #1e293b;
+            color: #ffffff;
+        }
+
+        html[data-theme="light"] select option {
+            background: #ffffff;
+            color: #111827;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Buttons */
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .btn-primary {
+            background: #16a34a;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: #15803d;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            color: #ffffff;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        /* Statistics */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .stat-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-box h3 {
+            font-size: 28px;
+            color: #16a34a;
+            margin-bottom: 7px;
+        }
+
+        .stat-box p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* Table */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: var(--background);
+            font-weight: 700;
+        }
+
+        /* Messages */
+        .message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .success {
+            background: rgba(22, 163, 74, 0.12);
+            color: #16a34a;
+        }
+
+        .error {
+            background: rgba(220, 38, 38, 0.12);
+            color: #dc2626;
+        }
+
+        /* Mobile */
+        @media (max-width: 650px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-heading h1 {
+                font-size: 27px;
+            }
+
+            .filter-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Common Navbar -->
+    <div
+        id="navbar-placeholder"
+        data-type="tool"
+        data-category="Data Analytics"
+        data-category-link="data-analytics.html">
+    </div>
+
+    <!-- Main -->
+    <main class="filter-container">
+
+        <div class="page-heading">
+            <h1>Data Filter</h1>
+            <p>Filter your CSV data using custom conditions.</p>
+        </div>
+
+        <!-- Upload Card -->
+        <section class="filter-card">
+
+            <h2>Upload or Paste CSV Data</h2>
+
+            <div class="form-group">
+                <label for="csvFile">Upload CSV File</label>
+                <input type="file" id="csvFile" accept=".csv">
+            </div>
+
+            <div class="form-group">
+                <label for="csvInput">Or Paste CSV Data</label>
+
+                <textarea id="csvInput" placeholder="Name,Age,Department,Salary
+Arun,25,IT,30000
+Bala,22,HR,25000"></textarea>
+            </div>
+
+            <div class="button-row">
+                <button class="btn btn-primary" id="loadBtn">Load Data</button>
+                <button class="btn btn-secondary" id="clearBtn">Clear All</button>
+            </div>
+
+            <div id="message" class="message"></div>
+
+        </section>
+
+        <!-- Filter Card -->
+        <section class="filter-card" id="filterSection" style="display:none;">
+
+            <h2>Filter Conditions</h2>
+
+            <div class="form-group">
+                <label for="columnSelect">Select Column</label>
+                <select id="columnSelect"></select>
+            </div>
+
+            <div class="form-group">
+                <label for="conditionSelect">Condition</label>
+
+                <select id="conditionSelect">
+                    <option value="equals">Equals</option>
+                    <option value="notEquals">Not Equals</option>
+                    <option value="contains">Contains</option>
+                    <option value="notContains">Does Not Contain</option>
+                    <option value="greater">Greater Than</option>
+                    <option value="less">Less Than</option>
+                    <option value="greaterEqual">Greater Than or Equal</option>
+                    <option value="lessEqual">Less Than or Equal</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="filterValue">Filter Value</label>
+                <input type="text" id="filterValue" placeholder="Enter filter value">
+            </div>
+
+            <div class="button-row">
+                <button class="btn btn-primary" id="applyBtn">Apply Filter</button>
+                <button class="btn btn-secondary" id="resetBtn">Reset Filter</button>
+            </div>
+
+        </section>
+
+        <!-- Results -->
+        <section id="resultSection" style="display:none;">
+
+            <div class="stats-grid">
+
+                <div class="stat-box">
+                    <h3 id="totalRows">0</h3>
+                    <p>Total Rows</p>
+                </div>
+
+                <div class="stat-box">
+                    <h3 id="filteredRows">0</h3>
+                    <p>Filtered Rows</p>
+                </div>
+
+                <div class="stat-box">
+                    <h3 id="removedRows">0</h3>
+                    <p>Removed Rows</p>
+                </div>
+
+            </div>
+
+            <section class="filter-card">
+
+                <h2>Filtered Data Preview</h2>
+
+                <div class="table-wrapper">
+                    <table id="previewTable"></table>
+                </div>
+
+                <div class="button-row">
+                    <button class="btn btn-primary" id="downloadBtn">
+                        Download Filtered CSV
+                    </button>
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+    <script src="js/theme.js"></script>
+    <script src="js/navbar.js"></script>
+
+    <script>
+        let headers = [];
+        let originalData = [];
+        let filteredData = [];
+
+        const csvInput = document.getElementById("csvInput");
+        const csvFile = document.getElementById("csvFile");
+        const message = document.getElementById("message");
+
+        // CSV Parser
+        function parseCSV(text) {
+
+            const rows = [];
+            let row = [];
+            let value = "";
+            let insideQuotes = false;
+
+            text = text.replace(/^\uFEFF/, "");
+
+            for (let i = 0; i < text.length; i++) {
+
+                const char = text[i];
+                const next = text[i + 1];
+
+                if (char === '"' && insideQuotes && next === '"') {
+                    value += '"';
+                    i++;
+                }
+
+                else if (char === '"') {
+                    insideQuotes = !insideQuotes;
+                }
+
+                else if (char === "," && !insideQuotes) {
+                    row.push(value.trim());
+                    value = "";
+                }
+
+                else if ((char === "\n" || char === "\r") && !insideQuotes) {
+
+                    if (char === "\r" && next === "\n") i++;
+
+                    row.push(value.trim());
+
+                    if (row.some(cell => cell !== "")) {
+                        rows.push(row);
+                    }
+
+                    row = [];
+                    value = "";
+                }
+
+                else {
+                    value += char;
+                }
+            }
+
+            row.push(value.trim());
+
+            if (row.some(cell => cell !== "")) {
+                rows.push(row);
+            }
+
+            return rows;
+        }
+
+        // Message
+        function showMessage(text, type) {
+            message.textContent = text;
+            message.className = "message " + type;
+            message.style.display = "block";
+        }
+
+        // Load CSV
+        function loadCSV(text) {
+
+            const rows = parseCSV(text);
+
+            if (rows.length < 2) {
+                showMessage("Please enter valid CSV data with a header and at least one data row.", "error");
+                return;
+            }
+
+            headers = rows[0];
+
+            originalData = rows.slice(1).map(row => {
+                return headers.map((_, index) => row[index] ?? "");
+            });
+
+            filteredData = [...originalData];
+
+            populateColumns();
+            updateResults();
+
+            document.getElementById("filterSection").style.display = "block";
+            document.getElementById("resultSection").style.display = "block";
+
+            showMessage("Successfully loaded " + originalData.length + " data rows.", "success");
+        }
+
+        // Populate Columns
+        function populateColumns() {
+
+            const select = document.getElementById("columnSelect");
+            select.innerHTML = "";
+
+            headers.forEach((header, index) => {
+
+                const option = document.createElement("option");
+
+                option.value = index;
+                option.textContent = header || "Column " + (index + 1);
+
+                select.appendChild(option);
+            });
+        }
+
+        // Apply Filter
+        function applyFilter() {
+
+            const columnIndex = Number(document.getElementById("columnSelect").value);
+            const condition = document.getElementById("conditionSelect").value;
+            const searchValue = document.getElementById("filterValue").value.trim();
+
+            if (!searchValue) {
+                showMessage("Please enter a filter value.", "error");
+                return;
+            }
+
+            filteredData = originalData.filter(row => {
+
+                const cellValue = String(row[columnIndex] ?? "");
+
+                const lowerCell = cellValue.toLowerCase();
+                const lowerSearch = searchValue.toLowerCase();
+
+                const cellNumber = Number(cellValue);
+                const searchNumber = Number(searchValue);
+
+                switch (condition) {
+
+                    case "equals":
+                        return lowerCell === lowerSearch;
+
+                    case "notEquals":
+                        return lowerCell !== lowerSearch;
+
+                    case "contains":
+                        return lowerCell.includes(lowerSearch);
+
+                    case "notContains":
+                        return !lowerCell.includes(lowerSearch);
+
+                    case "greater":
+                        return cellValue.trim() !== "" &&
+                            searchValue !== "" &&
+                            Number.isFinite(cellNumber) &&
+                            Number.isFinite(searchNumber) &&
+                            cellNumber > searchNumber;
+
+                    case "less":
+                        return cellValue.trim() !== "" &&
+                            searchValue !== "" &&
+                            Number.isFinite(cellNumber) &&
+                            Number.isFinite(searchNumber) &&
+                            cellNumber < searchNumber;
+
+                    case "greaterEqual":
+                        return cellValue.trim() !== "" &&
+                            searchValue !== "" &&
+                            Number.isFinite(cellNumber) &&
+                            Number.isFinite(searchNumber) &&
+                            cellNumber >= searchNumber;
+
+                    case "lessEqual":
+                        return cellValue.trim() !== "" &&
+                            searchValue !== "" &&
+                            Number.isFinite(cellNumber) &&
+                            Number.isFinite(searchNumber) &&
+                            cellNumber <= searchNumber;
+
+                    default:
+                        return false;
+                }
+            });
+
+            updateResults();
+            showMessage("Filter applied successfully.", "success");
+        }
+
+        // Reset Filter
+        function resetFilter() {
+
+            filteredData = [...originalData];
+
+            document.getElementById("filterValue").value = "";
+
+            updateResults();
+
+            showMessage("Filter reset successfully.", "success");
+        }
+
+        // Update Results
+        function updateResults() {
+
+            document.getElementById("totalRows").textContent = originalData.length;
+            document.getElementById("filteredRows").textContent = filteredData.length;
+            document.getElementById("removedRows").textContent =
+                originalData.length - filteredData.length;
+
+            renderTable();
+        }
+
+        // Render Table
+        function renderTable() {
+
+            const table = document.getElementById("previewTable");
+            table.innerHTML = "";
+
+            const thead = document.createElement("thead");
+            const headerRow = document.createElement("tr");
+
+            headers.forEach(header => {
+
+                const th = document.createElement("th");
+                th.textContent = header;
+
+                headerRow.appendChild(th);
+            });
+
+            thead.appendChild(headerRow);
+            table.appendChild(thead);
+
+            const tbody = document.createElement("tbody");
+
+            filteredData.forEach(row => {
+
+                const tr = document.createElement("tr");
+
+                headers.forEach((_, index) => {
+
+                    const td = document.createElement("td");
+                    td.textContent = row[index] ?? "";
+
+                    tr.appendChild(td);
+                });
+
+                tbody.appendChild(tr);
+            });
+
+            if (filteredData.length === 0) {
+
+                const tr = document.createElement("tr");
+                const td = document.createElement("td");
+
+                td.colSpan = headers.length;
+                td.textContent = "No matching records found.";
+
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+            }
+
+            table.appendChild(tbody);
+        }
+
+        // Download CSV
+        function downloadCSV() {
+
+            if (filteredData.length === 0) {
+                showMessage("No filtered data available to download.", "error");
+                return;
+            }
+
+            const escapeCSV = value => {
+
+                const text = String(value ?? "");
+
+                return '"' + text.replace(/"/g, '""') + '"';
+            };
+
+            const rows = [
+                headers.map(escapeCSV).join(","),
+                ...filteredData.map(row => row.map(escapeCSV).join(","))
+            ];
+
+            const csv = rows.join("\r\n");
+
+            const blob = new Blob(["\uFEFF" + csv], {
+                type: "text/csv;charset=utf-8;"
+            });
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = "filtered-data.csv";
+            link.click();
+
+            URL.revokeObjectURL(url);
+
+            showMessage("Filtered CSV downloaded successfully.", "success");
+        }
+
+        // Event Listeners
+        document.getElementById("loadBtn").addEventListener("click", () => {
+            loadCSV(csvInput.value);
+        });
+
+        csvFile.addEventListener("change", event => {
+
+            const file = event.target.files[0];
+
+            if (!file) return;
+
+            const reader = new FileReader();
+
+            reader.onload = () => {
+                csvInput.value = reader.result;
+                loadCSV(reader.result);
+            };
+
+            reader.readAsText(file);
+        });
+
+        document.getElementById("applyBtn").addEventListener("click", applyFilter);
+
+        document.getElementById("resetBtn").addEventListener("click", resetFilter);
+
+        document.getElementById("downloadBtn").addEventListener("click", downloadCSV);
+
+        document.getElementById("clearBtn").addEventListener("click", () => {
+
+            headers = [];
+            originalData = [];
+            filteredData = [];
+
+            csvInput.value = "";
+            csvFile.value = "";
+
+            document.getElementById("filterValue").value = "";
+
+            document.getElementById("filterSection").style.display = "none";
+            document.getElementById("resultSection").style.display = "none";
+
+            message.style.display = "none";
+        });
+
+    </script>
+
+</body>
+</html>

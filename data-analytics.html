@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Explore free data analytics tools on Toolsy to clean, analyze and understand your data.">
+
+    <title>Data Analytics Tools | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/homepage.css">
+    <link rel="stylesheet" href="css/navbar.css">
+
+    <style>
+        .category-hero {
+            padding: 85px 20px 45px;
+            text-align: center;
+        }
+
+        .category-hero h1 {
+            font-size: clamp(30px, 5vw, 46px);
+            margin-bottom: 12px;
+        }
+
+        .category-hero p {
+            color: var(--text-muted);
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .category-search {
+            max-width: 600px;
+            margin: 30px auto 0;
+        }
+
+        .category-search input {
+            width: 100%;
+            padding: 15px 18px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--card);
+            color: var(--text);
+            font-size: 15px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .category-search input:focus {
+            border-color: var(--color-primary);
+        }
+
+        .category-tools {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 25px 20px 80px;
+        }
+
+        .section-heading {
+            margin-bottom: 25px;
+        }
+
+        .section-heading h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .section-heading p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .category-tools .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .category-tools .tool-card {
+            display: flex;
+            flex-direction: column;
+            min-height: 175px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--card);
+            text-decoration: none;
+            color: var(--text);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .category-tools .tool-card:hover {
+            transform: translateY(-4px);
+            border-color: #10b981;
+        }
+
+        .tool-card h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .tool-card p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .tool-card .tool-link {
+            margin-top: auto;
+            color: #10b981;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        #no-results {
+            text-align: center;
+            padding: 40px 15px;
+            color: var(--text-muted);
+        }
+
+        .category-footer {
+            text-align: center;
+            padding: 25px 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .category-hero {
+                padding: 55px 18px 35px;
+            }
+
+            .category-tools {
+                padding: 20px 18px 55px;
+            }
+
+            .category-tools .tool-grid {
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            }
+        }
+
+        @media (max-width: 480px) {
+            .category-tools .tool-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .category-tools .tool-card {
+                min-height: 150px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="navbar-placeholder" data-type="category"></div>
+
+    <main>
+
+        <section class="category-hero">
+
+            <div class="container">
+
+                <h1>Data Analytics Tools</h1>
+
+                <p>
+                    Clean, analyze, visualize and understand your data
+                    with simple online tools.
+                </p>
+
+                <div class="search-box category-search">
+
+                    <input
+                        type="search"
+                        id="category-search"
+                        placeholder="Search data analytics tools..."
+                        aria-label="Search data analytics tools"
+                    >
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="category-tools">
+
+            <div class="section-heading">
+
+                <h2>Explore Data Analytics Tools</h2>
+
+                <p>
+                    Choose a tool to get started with your data.
+                </p>
+
+            </div>
+
+            <div class="tool-grid" id="category-tool-grid"></div>
+
+            <p id="no-results" hidden>
+                No tools found. Try another search.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer class="category-footer">
+        © 2026 Toolsy. All rights reserved.
+    </footer>
+
+    <script src="js/tools-data.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/navbar.js"></script>
+
+    <script>
+
+        const category = "data-analytics";
+
+        const grid = document.getElementById("category-tool-grid");
+        const searchInput = document.getElementById("category-search");
+        const noResults = document.getElementById("no-results");
+
+        function displayTools() {
+
+            const query = searchInput.value.trim().toLowerCase();
+
+            const tools = window.toolsData.filter(tool =>
+
+                tool.category === category &&
+
+                (
+                    tool.name.toLowerCase().includes(query) ||
+                    tool.description.toLowerCase().includes(query)
+                )
+
+            );
+
+            grid.innerHTML = tools.map(tool => `
+
+                <a href="${tool.id}.html" class="tool-card">
+
+                    <h3>${tool.name}</h3>
+
+                    <p>${tool.description}</p>
+
+                    <span class="tool-link">
+                        Open Tool →
+                    </span>
+
+                </a>
+
+            `).join("");
+
+            noResults.hidden = tools.length !== 0;
+
+        }
+
+        searchInput.addEventListener("input", displayTools);
+
+        displayTools();
+
+    </script>
+
+</body>
+</html>

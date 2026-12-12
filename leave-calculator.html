@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Calculator | Toolsy</title>
+    <link rel="stylesheet" href="css/design-system.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Inter, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .navbar {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar-inner {
+            max-width: 1100px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1.2px;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .logo span { color: #10B981; }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .nav-actions a {
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 11px 17px;
+            background: #10B981;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn:hover { background: #059669; }
+
+        .btn-secondary {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover { background: var(--border); }
+
+        .page-header {
+            text-align: center;
+            padding: 55px 20px 30px;
+        }
+
+        .page-header h1 {
+            font-size: clamp(30px, 5vw, 42px);
+            margin: 0 0 12px;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .main-container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 15px 20px 70px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 0.9fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+        }
+
+        .panel h2 {
+            font-size: 20px;
+            margin: 0 0 22px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .field input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--text);
+            outline: none;
+            font-size: 15px;
+        }
+
+        .field input:focus { border-color: #10B981; }
+
+        .full-width { grid-column: 1 / -1; }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .button-group button { flex: 1; }
+
+        .result-panel { position: sticky; top: 20px; }
+
+        .summary-card {
+            background: rgba(16, 185, 129, 0.10);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card p {
+            margin: 0 0 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .summary-card h2 {
+            color: #10B981;
+            font-size: 34px;
+            margin: 0;
+        }
+
+        .progress-track {
+            height: 10px;
+            background: var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #10B981;
+            border-radius: 20px;
+            transition: width 0.3s;
+        }
+
+        .result-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .result-row span:first-child { color: var(--text-secondary); }
+        .result-row strong { text-align: right; }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 4px 0;
+        }
+
+        .error {
+            color: #EF4444;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .note {
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-top: 22px;
+        }
+
+        @media (max-width: 760px) {
+            .layout { grid-template-columns: 1fr; }
+            .result-panel { position: static; }
+        }
+
+        @media (max-width: 480px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .panel { padding: 18px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="navbar-inner">
+        <a href="index.html" class="logo">Toolsy<span>.</span></a>
+        <div class="nav-actions">
+            <a href="hr-management.html">HR & Management</a>
+            <button class="btn" id="theme-toggle" type="button">Switch Theme</button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="page-header">
+        <h1>Leave Calculator</h1>
+        <p>Track annual leave entitlement, leave taken and remaining balance.</p>
+    </section>
+
+    <div class="main-container">
+        <div class="layout">
+
+            <section class="panel">
+                <h2>Leave Details</h2>
+
+                <div class="form-grid">
+
+                    <div class="field full-width">
+                        <label for="annual">Total Annual Leave (Days)</label>
+                        <input type="number" id="annual" min="0" max="366" step="0.5" value="24">
+                    </div>
+
+                    <div class="field">
+                        <label for="cl">Casual Leave (CL)</label>
+                        <input type="number" id="cl" min="0" max="366" step="0.5" value="6">
+                    </div>
+
+                    <div class="field">
+                        <label for="sl">Sick Leave (SL)</label>
+                        <input type="number" id="sl" min="0" max="366" step="0.5" value="6">
+                    </div>
+
+                    <div class="field">
+                        <label for="el">Earned Leave (EL)</label>
+                        <input type="number" id="el" min="0" max="366" step="0.5" value="12">
+                    </div>
+
+                    <div class="field">
+                        <label for="taken">Leave Taken (Days)</label>
+                        <input type="number" id="taken" min="0" max="366" step="0.5" value="0">
+                    </div>
+
+                    <div class="field full-width">
+                        <label for="additional">Additional Leave (Days)</label>
+                        <input type="number" id="additional" min="0" max="366" step="0.5" value="0">
+                    </div>
+
+                </div>
+
+                <div class="button-group">
+                    <button class="btn" id="calculate" type="button">Calculate Leave</button>
+                    <button class="btn btn-secondary" id="reset" type="button">Reset</button>
+                </div>
+
+                <p class="error" id="error" role="alert"></p>
+            </section>
+
+            <section class="panel result-panel">
+                <h2>Leave Summary</h2>
+
+                <div class="summary-card">
+                    <p>Remaining Leave Balance</p>
+                    <h2 id="remaining">24 Days</h2>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progress"></div>
+                    </div>
+                    <p id="percentage" style="margin-top:10px;">100% remaining</p>
+                </div>
+
+                <div class="result-list">
+
+                    <div class="result-row">
+                        <span>Annual Leave</span>
+                        <strong id="r-annual">24 Days</strong>
+                    </div>
+
+                    <div class="result-row">
+                        <span>Casual Leave</span>
+                        <strong id="r-cl">6 Days</strong>
+                    </div>
+
+                    <div class="result-row">
+                        <span>Sick Leave</span>
+                        <strong id="r-sl">6 Days</strong>
+                    </div>
+
+                    <div class="result-row">
+                        <span>Earned Leave</span>
+                        <strong id="r-el">12 Days</strong>
+                    </div>
+
+                    <div class="result-row">
+                        <span>Additional Leave</span>
+                        <strong id="r-additional">0 Days</strong>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="result-row">
+                        <span>Total Entitlement</span>
+                        <strong id="r-total">24 Days</strong>
+                    </div>
+
+                    <div class="result-row">
+                        <span>Leave Taken</span>
+                        <strong id="r-taken">0 Days</strong>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="result-row">
+                        <strong>Remaining Balance</strong>
+                        <strong id="r-balance">24 Days</strong>
+                    </div>
+
+                </div>
+
+                <p class="note">
+                    This calculator treats CL, SL and EL as a breakdown of
+                    annual leave entitlement. Additional Leave is added
+                    separately. Actual leave rules depend on company policy.
+                </p>
+            </section>
+
+        </div>
+    </div>
+</main>
+
+<script src="js/theme.js"></script>
+
+<script>
+    const ids = ["annual", "cl", "sl", "el", "taken", "additional"];
+
+    const getValue = id => Number(document.getElementById(id).value || 0);
+
+    const formatDays = value =>
+        Number.isInteger(value) ? value + " Days" : value.toFixed(1) + " Days";
+
+    function calculateLeave() {
+        const error = document.getElementById("error");
+        error.textContent = "";
+
+        const values = {};
+
+        for (const id of ids) {
+            const input = document.getElementById(id);
+            const value = Number(input.value);
+
+            if (input.value.trim() === "" || !Number.isFinite(value) || value < 0 || value > 366) {
+                error.textContent = "Enter valid leave values between 0 and 366.";
+                input.focus();
+                return;
+            }
+
+            values[id] = value;
+        }
+
+        const categoryTotal = values.cl + values.sl + values.el;
+
+        if (categoryTotal > values.annual) {
+            error.textContent = "CL + SL + EL cannot exceed Annual Leave.";
+            return;
+        }
+
+        const total = values.annual + values.additional;
+
+        if (values.taken > total) {
+            error.textContent = "Leave Taken cannot exceed Total Entitlement.";
+            return;
+        }
+
+        const remaining = total - values.taken;
+        const percentage = total > 0 ? (remaining / total) * 100 : 0;
+
+        document.getElementById("remaining").textContent = formatDays(remaining);
+        document.getElementById("progress").style.width = percentage + "%";
+        document.getElementById("percentage").textContent =
+            percentage.toFixed(1) + "% remaining";
+
+        document.getElementById("r-annual").textContent = formatDays(values.annual);
+        document.getElementById("r-cl").textContent = formatDays(values.cl);
+        document.getElementById("r-sl").textContent = formatDays(values.sl);
+        document.getElementById("r-el").textContent = formatDays(values.el);
+        document.getElementById("r-additional").textContent = formatDays(values.additional);
+        document.getElementById("r-total").textContent = formatDays(total);
+        document.getElementById("r-taken").textContent = formatDays(values.taken);
+        document.getElementById("r-balance").textContent = formatDays(remaining);
+    }
+
+    function resetCalculator() {
+        document.getElementById("annual").value = 24;
+        document.getElementById("cl").value = 6;
+        document.getElementById("sl").value = 6;
+        document.getElementById("el").value = 12;
+        document.getElementById("taken").value = 0;
+        document.getElementById("additional").value = 0;
+
+        document.getElementById("error").textContent = "";
+
+        calculateLeave();
+    }
+
+    document.getElementById("calculate").addEventListener("click", calculateLeave);
+    document.getElementById("reset").addEventListener("click", resetCalculator);
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        ThemeController.toggle();
+    });
+
+    calculateLeave();
+</script>
+
+</body>
+</html>

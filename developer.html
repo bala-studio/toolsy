@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Explore free Developer Tools on Toolsy. Format JSON, SQL, HTML, CSS and JavaScript, convert Base64 and URLs, and generate hashes.">
+
+    <title>Developer Tools | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/homepage.css">
+
+    <style>
+        /* General */
+        body {
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar .container {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            flex-wrap: nowrap !important;
+            gap: 16px;
+            min-height: 72px;
+        }
+
+        .navbar .logo {
+            flex-shrink: 0;
+            text-decoration: none;
+        }
+
+        .navbar nav {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: flex-end;
+            gap: 16px;
+            margin-left: auto;
+        }
+
+        .navbar nav a {
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .navbar nav .btn {
+            white-space: nowrap;
+        }
+
+        /* Category Hero */
+        .category-hero {
+            padding: 65px 20px 35px;
+            text-align: center;
+        }
+
+        .category-hero h1 {
+            font-size: clamp(30px, 5vw, 46px);
+            margin-bottom: 12px;
+        }
+
+        .category-hero p {
+            color: var(--text-secondary, #6B7280);
+            line-height: 1.6;
+        }
+
+        /* Search */
+        .category-search {
+            max-width: 550px;
+            margin: 25px auto;
+        }
+
+        .category-search input {
+            width: 100%;
+        }
+
+        /* Back Home Button */
+        .back-home {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+            padding: 12px 22px;
+            background: #10B981;
+            color: #FFFFFF !important;
+            border-radius: 8px;
+            text-decoration: none !important;
+            font-weight: 600;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .back-home:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        /* Tool Section */
+        .category-tools {
+            padding: 25px 20px 70px;
+        }
+
+        .category-tools .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        /* Tool Cards */
+        .category-tools .tool-card {
+            display: block;
+            padding: 24px;
+            border: 1px solid var(--border-color, #374151);
+            border-radius: 14px;
+            background: var(--card-bg, transparent);
+            color: var(--text-primary, inherit);
+            text-decoration: none;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .category-tools .tool-card:hover {
+            transform: translateY(-4px);
+            border-color: #10B981;
+        }
+
+        .category-tools .tool-card:focus-visible,
+        .back-home:focus-visible {
+            outline: 2px solid #10B981;
+            outline-offset: 4px;
+        }
+
+        .category-tools .tool-card h3 {
+            margin-bottom: 10px;
+            color: var(--text-primary, inherit);
+        }
+
+        .category-tools .tool-card p {
+            color: var(--text-secondary, #6B7280);
+            line-height: 1.6;
+        }
+
+        /* No Results */
+        #no-results {
+            text-align: center;
+            padding: 30px 10px;
+            color: var(--text-secondary, #6B7280);
+        }
+
+        /* Mobile */
+        @media (max-width: 480px) {
+            .navbar .container {
+                gap: 8px;
+            }
+
+            .navbar nav {
+                gap: 8px;
+            }
+
+            .navbar nav .btn {
+                padding: 9px 11px;
+                font-size: 12px;
+            }
+
+            .navbar nav a {
+                font-size: 14px;
+            }
+
+            .category-hero {
+                padding: 45px 15px 25px;
+            }
+
+            .category-tools {
+                padding: 20px 15px 50px;
+            }
+
+            .category-tools .tool-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="container">
+
+            <a href="index.html" class="logo">
+                Toolsy<span>.</span>
+            </a>
+
+            <nav>
+                <a href="index.html">Home</a>
+
+                <button class="btn" id="theme-toggle" type="button">
+                    Switch Theme
+                </button>
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+
+        <!-- Category Hero -->
+        <section class="category-hero">
+            <div class="container">
+
+                <h1>Developer Tools</h1>
+
+                <p>
+                    Useful tools for developers and programmers.
+                </p>
+
+                <div class="search-box category-search">
+                    <input
+                        type="search"
+                        id="category-search"
+                        placeholder="Search developer tools..."
+                        aria-label="Search developer tools"
+                    >
+                </div>
+
+                <a href="index.html" class="back-home">
+                    ← Back to Home
+                </a>
+
+            </div>
+        </section>
+
+        <!-- Developer Tools -->
+        <section class="category-tools">
+            <div class="container">
+
+                <div
+                    class="tool-grid"
+                    id="category-tool-grid"
+                ></div>
+
+                <p id="no-results" hidden>
+                    No tools found.
+                </p>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript Files -->
+    <script src="js/tools-data.js"></script>
+    <script src="js/theme.js"></script>
+
+    <script>
+        const category = "developer";
+
+        const grid = document.getElementById("category-tool-grid");
+        const searchInput = document.getElementById("category-search");
+        const noResults = document.getElementById("no-results");
+
+        // Individual Tool Page Links
+        const toolPages = {
+            "JSON Formatter": "json-formatter.html",
+            "SQL Formatter": "sql-formatter.html",
+            "HTML Formatter": "html-formatter.html",
+            "CSS Formatter": "css-formatter.html",
+            "JavaScript Formatter": "javascript-formatter.html",
+            "Base64 Converter": "base64-converter.html",
+            "URL Encoder": "url-encoder.html",
+            "Hash Generator": "hash-generator.html"
+        };
+
+        // Display Developer Tools
+        function displayTools() {
+
+            const query = searchInput.value.trim().toLowerCase();
+
+            const tools = window.toolsData.filter(tool => {
+
+                const matchesCategory = tool.category === category;
+
+                const matchesSearch =
+                    tool.name.toLowerCase().includes(query) ||
+                    tool.description.toLowerCase().includes(query);
+
+                return matchesCategory && matchesSearch;
+            });
+
+            grid.innerHTML = tools.map(tool => {
+
+                const page = toolPages[tool.name];
+
+                if (!page) {
+                    console.error("Tool page link missing:", tool.name);
+                    return "";
+                }
+
+                return `
+                    <a href="${page}" class="tool-card">
+
+                        <h3>${tool.name}</h3>
+
+                        <p>${tool.description}</p>
+
+                    </a>
+                `;
+
+            }).join("");
+
+            noResults.hidden = tools.length !== 0;
+        }
+
+        // Search Event
+        searchInput.addEventListener("input", displayTools);
+
+        // Initial Display
+        displayTools();
+
+    </script>
+
+</body>
+</html>

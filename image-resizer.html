@@ -1,0 +1,941 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Resizer | Toolsy</title>
+
+<link rel="stylesheet" href="css/design-system.css">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Inter, Arial, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.container {
+    width: min(1100px, 92%);
+    margin: auto;
+}
+
+.navbar {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.navbar .logo {
+    flex-shrink: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1.2px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.navbar .logo span {
+    color: #10B981;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.nav-links a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.nav-links a:hover {
+    color: #10B981;
+}
+
+button, select, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 9px;
+    padding: 11px 18px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.theme-btn {
+    background: #10B981;
+    color: white;
+}
+
+.theme-btn:hover,
+.primary-btn:hover {
+    background: #059669;
+}
+
+main {
+    padding: 45px 0 70px;
+}
+
+.page-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.page-heading h1 {
+    font-size: clamp(28px, 5vw, 40px);
+    margin: 0 0 12px;
+}
+
+.page-heading p {
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.resizer-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    min-width: 0;
+}
+
+.panel h2 {
+    font-size: 19px;
+    margin: 0 0 20px;
+}
+
+.upload-box {
+    border: 2px dashed var(--border);
+    border-radius: 13px;
+    padding: 35px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.upload-box:hover,
+.upload-box.dragover {
+    border-color: #10B981;
+    background: rgba(16,185,129,0.06);
+}
+
+.upload-icon {
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+.upload-box h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+}
+
+.upload-box p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.upload-box input {
+    display: none;
+}
+
+.file-info {
+    margin-top: 14px;
+    padding: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.remove-btn {
+    background: transparent;
+    color: #EF4444;
+    padding: 5px 9px;
+}
+
+.field {
+    margin-top: 20px;
+}
+
+.field label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.field input[type="number"],
+.field select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: #10B981;
+}
+
+.dimension-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.preset-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+}
+
+.preset-btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    padding: 11px 6px;
+}
+
+.preset-btn:hover,
+.preset-btn.active {
+    border-color: #10B981;
+    color: #10B981;
+}
+
+.checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 17px;
+    font-size: 14px;
+    color: var(--text);
+}
+
+.checkbox-row input {
+    accent-color: #10B981;
+    width: 16px;
+    height: 16px;
+}
+
+.help-text {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 7px;
+}
+
+.quality-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #10B981;
+}
+
+.action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.primary-btn {
+    background: #10B981;
+    color: white;
+    flex: 1;
+}
+
+.secondary-btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.preview-area {
+    min-height: 250px;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    background: var(--bg);
+    overflow: hidden;
+}
+
+.preview-area img {
+    max-width: 100%;
+    max-height: 330px;
+    object-fit: contain;
+}
+
+.empty-preview {
+    color: var(--muted);
+    text-align: center;
+    font-size: 14px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.stat-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 14px;
+    border-radius: 10px;
+}
+
+.stat-card span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.stat-card strong {
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 9px;
+    display: none;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.status.success {
+    display: block;
+    background: rgba(16,185,129,0.1);
+    color: #10B981;
+}
+
+.status.error {
+    display: block;
+    background: rgba(239,68,68,0.1);
+    color: #EF4444;
+}
+
+.download-btn {
+    width: 100%;
+    margin-top: 16px;
+    background: #10B981;
+    color: white;
+    display: none;
+}
+
+@media(max-width: 760px) {
+    .resizer-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .navbar {
+        flex-wrap: wrap;
+        padding: 15px 0;
+    }
+
+    .nav-links {
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .nav-links a {
+        font-size: 12px;
+    }
+}
+
+@media(max-width: 430px) {
+    .dimension-row {
+        grid-template-columns: 1fr;
+    }
+
+    .preset-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .panel {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="container">
+    <nav class="navbar">
+        <a href="index.html" class="logo">Toolsy<span>.</span></a>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="image-tools.html">Image Tools</a>
+            <button class="theme-btn" id="themeToggle">Switch Theme</button>
+        </div>
+    </nav>
+</header>
+
+<main class="container">
+
+    <div class="page-heading">
+        <h1>Image Resizer</h1>
+        <p>Resize your images to custom dimensions without uploading them to a server.</p>
+    </div>
+
+    <div class="resizer-layout">
+
+        <section class="panel">
+            <h2>Resize Settings</h2>
+
+            <div class="upload-box" id="uploadBox">
+                <div class="upload-icon">🖼️</div>
+                <h3>Drop your image here</h3>
+                <p>or click to browse JPG, PNG and WebP (Max 20 MB)</p>
+                <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp">
+            </div>
+
+            <div class="file-info" id="fileInfo">
+                <span id="fileName"></span>
+                <button class="remove-btn" id="removeBtn">Remove</button>
+            </div>
+
+            <div class="field">
+                <label>Quick Preset Sizes</label>
+                <div class="preset-grid">
+                    <button class="preset-btn" data-width="1920" data-height="1080">Full HD</button>
+                    <button class="preset-btn" data-width="1280" data-height="720">HD</button>
+                    <button class="preset-btn" data-width="1080" data-height="1080">Instagram</button>
+                    <button class="preset-btn" data-width="1080" data-height="1920">Story</button>
+                    <button class="preset-btn" data-width="1200" data-height="630">Facebook</button>
+                    <button class="preset-btn" data-width="1280" data-height="720">YouTube</button>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Custom Dimensions (Pixels)</label>
+
+                <div class="dimension-row">
+                    <div>
+                        <label for="widthInput">Width (px)</label>
+                        <input type="number" id="widthInput" min="1" max="10000" placeholder="Width">
+                    </div>
+
+                    <div>
+                        <label for="heightInput">Height (px)</label>
+                        <input type="number" id="heightInput" min="1" max="10000" placeholder="Height">
+                    </div>
+                </div>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="aspectLock" checked>
+                    Maintain aspect ratio
+                </label>
+
+                <p class="help-text" id="dimensionHelp">Upload an image to see its original dimensions.</p>
+            </div>
+
+            <div class="field">
+                <label for="formatSelect">Output Format</label>
+                <select id="formatSelect">
+                    <option value="image/jpeg">JPG</option>
+                    <option value="image/png">PNG</option>
+                    <option value="image/webp">WebP</option>
+                </select>
+            </div>
+
+            <div class="field" id="qualityField">
+                <div class="quality-row">
+                    <label for="qualityInput">Image Quality</label>
+                    <strong id="qualityValue">85%</strong>
+                </div>
+                <input type="range" id="qualityInput" min="10" max="100" value="85">
+                <p class="help-text">Quality applies to JPG and WebP. PNG uses lossless compression.</p>
+            </div>
+
+            <div class="action-buttons">
+                <button class="primary-btn" id="resizeBtn" disabled>Resize Image</button>
+                <button class="secondary-btn" id="resetBtn">Reset</button>
+            </div>
+
+            <div class="status" id="statusMessage"></div>
+        </section>
+
+        <section class="panel">
+            <h2>Image Preview</h2>
+
+            <div class="preview-area" id="previewArea">
+                <div class="empty-preview">Your resized image will appear here.</div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <span>Original Dimensions</span>
+                    <strong id="originalDimensions">—</strong>
+                </div>
+
+                <div class="stat-card">
+                    <span>Resized Dimensions</span>
+                    <strong id="resizedDimensions">—</strong>
+                </div>
+
+                <div class="stat-card">
+                    <span>Original Size</span>
+                    <strong id="originalSize">—</strong>
+                </div>
+
+                <div class="stat-card">
+                    <span>Output Size</span>
+                    <strong id="outputSize">—</strong>
+                </div>
+            </div>
+
+            <button class="download-btn" id="downloadBtn">Download Resized Image</button>
+        </section>
+
+    </div>
+</main>
+
+<script src="js/theme.js"></script>
+
+<script>
+const fileInput = document.getElementById("fileInput");
+const uploadBox = document.getElementById("uploadBox");
+const fileInfo = document.getElementById("fileInfo");
+const fileName = document.getElementById("fileName");
+const removeBtn = document.getElementById("removeBtn");
+
+const widthInput = document.getElementById("widthInput");
+const heightInput = document.getElementById("heightInput");
+const aspectLock = document.getElementById("aspectLock");
+
+const formatSelect = document.getElementById("formatSelect");
+const qualityInput = document.getElementById("qualityInput");
+const qualityValue = document.getElementById("qualityValue");
+const qualityField = document.getElementById("qualityField");
+
+const resizeBtn = document.getElementById("resizeBtn");
+const resetBtn = document.getElementById("resetBtn");
+const downloadBtn = document.getElementById("downloadBtn");
+
+const previewArea = document.getElementById("previewArea");
+const statusMessage = document.getElementById("statusMessage");
+
+let originalImage = null;
+let originalFile = null;
+let originalURL = null;
+let resizedURL = null;
+let resizedBlob = null;
+
+let originalWidth = 0;
+let originalHeight = 0;
+let activePreset = null;
+
+function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + " Bytes";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+}
+
+function showStatus(message, type) {
+    statusMessage.textContent = message;
+    statusMessage.className = "status " + type;
+}
+
+function clearStatus() {
+    statusMessage.textContent = "";
+    statusMessage.className = "status";
+}
+
+function clearOutput() {
+    if (resizedURL) {
+        URL.revokeObjectURL(resizedURL);
+        resizedURL = null;
+    }
+
+    resizedBlob = null;
+    downloadBtn.style.display = "none";
+
+    previewArea.innerHTML = '<div class="empty-preview">Your resized image will appear here.</div>';
+
+    document.getElementById("resizedDimensions").textContent = "—";
+    document.getElementById("outputSize").textContent = "—";
+}
+
+function loadFile(file) {
+    clearStatus();
+
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+        showStatus("Please select a JPG, PNG or WebP image.", "error");
+        return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+        showStatus("File size exceeds 20 MB. Please choose a smaller image.", "error");
+        return;
+    }
+
+    const newURL = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = function() {
+        if (originalURL) URL.revokeObjectURL(originalURL);
+
+        originalURL = newURL;
+        originalFile = file;
+        originalImage = img;
+
+        originalWidth = img.naturalWidth;
+        originalHeight = img.naturalHeight;
+
+        widthInput.value = originalWidth;
+        heightInput.value = originalHeight;
+
+        document.getElementById("originalDimensions").textContent =
+            originalWidth + " × " + originalHeight;
+
+        document.getElementById("originalSize").textContent =
+            formatBytes(file.size);
+
+        document.getElementById("dimensionHelp").textContent =
+            "Original image: " + originalWidth + " × " + originalHeight + " pixels.";
+
+        fileName.textContent = file.name;
+        fileInfo.style.display = "flex";
+
+        resizeBtn.disabled = false;
+
+        clearOutput();
+        showStatus("Image loaded successfully.", "success");
+        updatePresetState();
+    };
+
+    img.onerror = function() {
+        URL.revokeObjectURL(newURL);
+        showStatus("Unable to read this image. Try another file.", "error");
+    };
+
+    img.src = newURL;
+}
+
+fileInput.addEventListener("change", function() {
+    if (this.files.length) loadFile(this.files[0]);
+});
+
+uploadBox.addEventListener("click", function() {
+    fileInput.click();
+});
+
+uploadBox.addEventListener("dragover", function(event) {
+    event.preventDefault();
+    uploadBox.classList.add("dragover");
+});
+
+uploadBox.addEventListener("dragleave", function() {
+    uploadBox.classList.remove("dragover");
+});
+
+uploadBox.addEventListener("drop", function(event) {
+    event.preventDefault();
+    uploadBox.classList.remove("dragover");
+
+    if (event.dataTransfer.files.length) {
+        loadFile(event.dataTransfer.files[0]);
+    }
+});
+
+function updatePresetState() {
+    document.querySelectorAll(".preset-btn").forEach(button => {
+        const isActive =
+            Number(widthInput.value) === Number(button.dataset.width) &&
+            Number(heightInput.value) === Number(button.dataset.height);
+
+        button.classList.toggle("active", isActive);
+    });
+}
+
+document.querySelectorAll(".preset-btn").forEach(button => {
+    button.addEventListener("click", function() {
+        widthInput.value = this.dataset.width;
+        heightInput.value = this.dataset.height;
+
+        activePreset = true;
+        updatePresetState();
+        clearOutput();
+        clearStatus();
+    });
+});
+
+widthInput.addEventListener("input", function() {
+    clearOutput();
+    clearStatus();
+
+    if (aspectLock.checked && originalImage && this.value) {
+        const width = Number(this.value);
+
+        if (width > 0) {
+            heightInput.value = Math.max(
+                1,
+                Math.round(width * originalHeight / originalWidth)
+            );
+        }
+    }
+
+    updatePresetState();
+});
+
+heightInput.addEventListener("input", function() {
+    clearOutput();
+    clearStatus();
+
+    if (aspectLock.checked && originalImage && this.value) {
+        const height = Number(this.value);
+
+        if (height > 0) {
+            widthInput.value = Math.max(
+                1,
+                Math.round(height * originalWidth / originalHeight)
+            );
+        }
+    }
+
+    updatePresetState();
+});
+
+aspectLock.addEventListener("change", function() {
+    if (this.checked && originalImage) {
+        const width = Number(widthInput.value);
+
+        if (width > 0) {
+            heightInput.value = Math.max(
+                1,
+                Math.round(width * originalHeight / originalWidth)
+            );
+        }
+    }
+
+    clearOutput();
+    updatePresetState();
+});
+
+formatSelect.addEventListener("change", function() {
+    qualityField.style.opacity =
+        this.value === "image/png" ? "0.55" : "1";
+
+    clearOutput();
+    clearStatus();
+});
+
+qualityInput.addEventListener("input", function() {
+    qualityValue.textContent = this.value + "%";
+    clearOutput();
+    clearStatus();
+});
+
+resizeBtn.addEventListener("click", function() {
+    clearStatus();
+
+    if (!originalImage) {
+        showStatus("Please upload an image first.", "error");
+        return;
+    }
+
+    const width = Number(widthInput.value);
+    const height = Number(heightInput.value);
+
+    if (!Number.isInteger(width) || !Number.isInteger(height) ||
+        width < 1 || height < 1) {
+        showStatus("Enter valid width and height values.", "error");
+        return;
+    }
+
+    if (width > 10000 || height > 10000) {
+        showStatus("Maximum allowed dimension is 10,000 pixels.", "error");
+        return;
+    }
+
+    if (width * height > 40000000) {
+        showStatus("Requested image is too large. Maximum output is 40 megapixels.", "error");
+        return;
+    }
+
+    resizeBtn.disabled = true;
+    resizeBtn.textContent = "Resizing...";
+
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+
+    canvas.width = width;
+    canvas.height = height;
+
+    if (formatSelect.value === "image/jpeg") {
+        context.fillStyle = "#FFFFFF";
+        context.fillRect(0, 0, width, height);
+    }
+
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+
+    context.drawImage(originalImage, 0, 0, width, height);
+
+    const quality = Number(qualityInput.value) / 100;
+
+    canvas.toBlob(function(blob) {
+        resizeBtn.disabled = false;
+        resizeBtn.textContent = "Resize Image";
+
+        if (!blob) {
+            showStatus("Image resizing failed. Please try again.", "error");
+            return;
+        }
+
+        clearOutput();
+
+        resizedBlob = blob;
+        resizedURL = URL.createObjectURL(blob);
+
+        const outputImage = document.createElement("img");
+        outputImage.src = resizedURL;
+        outputImage.alt = "Resized image preview";
+
+        previewArea.innerHTML = "";
+        previewArea.appendChild(outputImage);
+
+        document.getElementById("resizedDimensions").textContent =
+            width + " × " + height;
+
+        document.getElementById("outputSize").textContent =
+            formatBytes(blob.size);
+
+        downloadBtn.style.display = "block";
+
+        showStatus("Image resized successfully!", "success");
+
+    }, formatSelect.value, quality);
+});
+
+downloadBtn.addEventListener("click", function() {
+    if (!resizedBlob || !resizedURL) return;
+
+    const extensionMap = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp"
+    };
+
+    const extension = extensionMap[formatSelect.value];
+    const link = document.createElement("a");
+
+    const baseName = originalFile.name.replace(/\.[^/.]+$/, "");
+
+    link.href = resizedURL;
+    link.download = baseName + "-resized." + extension;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+});
+
+function removeImage() {
+    if (originalURL) {
+        URL.revokeObjectURL(originalURL);
+        originalURL = null;
+    }
+
+    originalImage = null;
+    originalFile = null;
+    originalWidth = 0;
+    originalHeight = 0;
+
+    fileInput.value = "";
+    fileInfo.style.display = "none";
+    resizeBtn.disabled = true;
+
+    widthInput.value = "";
+    heightInput.value = "";
+
+    document.getElementById("originalDimensions").textContent = "—";
+    document.getElementById("originalSize").textContent = "—";
+    document.getElementById("dimensionHelp").textContent =
+        "Upload an image to see its original dimensions.";
+
+    clearOutput();
+    clearStatus();
+    updatePresetState();
+}
+
+removeBtn.addEventListener("click", removeImage);
+
+resetBtn.addEventListener("click", function() {
+    removeImage();
+
+    aspectLock.checked = true;
+    formatSelect.value = "image/jpeg";
+    qualityInput.value = 85;
+    qualityValue.textContent = "85%";
+    qualityField.style.opacity = "1";
+
+    document.querySelectorAll(".preset-btn").forEach(button => {
+        button.classList.remove("active");
+    });
+});
+
+document.getElementById("themeToggle").addEventListener("click", function() {
+    if (window.ThemeController &&
+        typeof window.ThemeController.toggle === "function") {
+        window.ThemeController.toggle();
+    }
+});
+</script>
+
+</body>
+</html>

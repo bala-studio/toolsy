@@ -1,0 +1,701 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spreadsheet Cleaner | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 5%;
+            border-bottom: 1px solid var(--border);
+            gap: 20px;
+        }
+
+        .navbar .logo {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1.2px;
+            color: var(--text);
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .navbar .logo span { color: #10B981; }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .theme-btn, .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 11px 17px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .theme-btn, .btn-primary {
+            background: #10B981;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 65px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .page-heading h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: var(--muted, #9CA3AF);
+            line-height: 1.6;
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        .panel h2 {
+            font-size: 19px;
+            margin: 0 0 18px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 190px;
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 13px;
+            border: 1px dashed var(--border);
+            border-radius: 9px;
+            background: var(--bg);
+            color: var(--text);
+            margin-bottom: 15px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .checkbox-row input {
+            accent-color: #10B981;
+            width: 17px;
+            height: 17px;
+        }
+
+        .checkbox-row label {
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .stat-card {
+            padding: 17px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+        }
+
+        .stat-card p {
+            margin: 0 0 10px;
+            color: var(--muted, #9CA3AF);
+            font-size: 13px;
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        th {
+            background: var(--bg);
+            font-weight: 700;
+        }
+
+        .message {
+            display: none;
+            padding: 13px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .success {
+            display: block;
+            background: rgba(16,185,129,.12);
+            color: #10B981;
+        }
+
+        .error {
+            display: block;
+            background: rgba(239,68,68,.12);
+            color: #EF4444;
+        }
+
+        .hint {
+            color: var(--muted, #9CA3AF);
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        @media(max-width:700px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .options { grid-template-columns: 1fr; }
+            .navbar { align-items: flex-start; flex-direction: column; }
+            .nav-links { gap: 13px; }
+            .container { margin-top: 35px; }
+            .page-heading h1 { font-size: 27px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">Toolsy<span>.</span></a>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="excel-office.html">Excel & Office</a>
+        <button class="theme-btn" onclick="toggleTheme()">Switch Theme</button>
+    </div>
+</nav>
+
+<main class="container">
+
+    <div class="page-heading">
+        <h1>Spreadsheet Cleaner</h1>
+        <p>Clean spreadsheet data by removing duplicates, empty rows, empty columns and extra spaces.</p>
+    </div>
+
+    <section class="panel">
+        <h2>Upload Spreadsheet</h2>
+
+        <input type="file" id="fileInput" accept=".csv,.xlsx,.xls">
+
+        <p class="hint">Supported formats: CSV, XLSX and XLS. The first worksheet is used for Excel files.</p>
+
+        <h2 style="margin-top:25px;">Or Paste Your Data</h2>
+
+        <textarea id="dataInput" placeholder="Name,Age,City,Notes&#10;Arun,25,Trichy,&#10;Bala,22,Chennai,"></textarea>
+
+        <div class="options">
+
+            <div class="checkbox-row">
+                <input type="checkbox" id="removeDuplicates" checked>
+                <label for="removeDuplicates">Remove duplicate rows</label>
+            </div>
+
+            <div class="checkbox-row">
+                <input type="checkbox" id="removeEmptyRows" checked>
+                <label for="removeEmptyRows">Remove empty rows</label>
+            </div>
+
+            <div class="checkbox-row">
+                <input type="checkbox" id="removeEmptyColumns" checked>
+                <label for="removeEmptyColumns">Remove empty columns</label>
+            </div>
+
+            <div class="checkbox-row">
+                <input type="checkbox" id="trimSpaces" checked>
+                <label for="trimSpaces">Remove extra spaces</label>
+            </div>
+
+            <div class="checkbox-row">
+                <input type="checkbox" id="removeBlankCells">
+                <label for="removeBlankCells">Remove blank cells (shift values left)</label>
+            </div>
+
+        </div>
+
+        <p class="hint">
+            Empty columns are identified using their data cells, not just their header names.
+        </p>
+
+        <div class="actions">
+            <button class="btn btn-primary" onclick="cleanSpreadsheet()">Clean Spreadsheet</button>
+            <button class="btn btn-secondary" onclick="resetTool()">Reset</button>
+        </div>
+
+        <div id="message" class="message"></div>
+    </section>
+
+    <section class="panel" id="results" style="display:none;">
+        <h2>Spreadsheet cleaned successfully.</h2>
+
+        <div class="stats">
+            <div class="stat-card"><p>Original Rows</p><h3 id="originalRows">0</h3></div>
+            <div class="stat-card"><p>Cleaned Rows</p><h3 id="cleanedRows">0</h3></div>
+            <div class="stat-card"><p>Duplicates Removed</p><h3 id="duplicatesRemoved">0</h3></div>
+            <div class="stat-card"><p>Empty Rows Removed</p><h3 id="emptyRowsRemoved">0</h3></div>
+
+            <div class="stat-card"><p>Original Columns</p><h3 id="originalColumns">0</h3></div>
+            <div class="stat-card"><p>Cleaned Columns</p><h3 id="cleanedColumns">0</h3></div>
+            <div class="stat-card"><p>Empty Columns Removed</p><h3 id="emptyColumnsRemoved">0</h3></div>
+            <div class="stat-card"><p>Blank Cells Removed</p><h3 id="blankCellsRemoved">0</h3></div>
+        </div>
+
+        <h2 style="margin-top:30px;">Cleaned Spreadsheet Preview</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead id="previewHead"></thead>
+                <tbody id="previewBody"></tbody>
+            </table>
+        </div>
+
+        <p class="hint" id="previewCount"></p>
+
+        <div class="actions">
+            <button class="btn btn-primary" onclick="downloadExcel()">Download Excel (.xlsx)</button>
+            <button class="btn btn-secondary" onclick="downloadCSV()">Download CSV</button>
+        </div>
+    </section>
+
+</main>
+
+<script src="js/theme.js"></script>
+
+<script>
+let originalData = [];
+let cleanedData = [];
+let originalFileName = "cleaned-spreadsheet";
+
+function toggleTheme() {
+    if (window.ThemeController && typeof ThemeController.toggle === "function") {
+        ThemeController.toggle();
+    } else {
+        document.documentElement.dataset.theme =
+            document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    }
+}
+
+// CSV parser: supports quoted values, commas and newlines inside quotes.
+function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let value = "";
+    let insideQuotes = false;
+
+    text = String(text).replace(/^\uFEFF/, "");
+
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const next = text[i + 1];
+
+        if (char === '"' && insideQuotes && next === '"') {
+            value += '"';
+            i++;
+        } else if (char === '"') {
+            insideQuotes = !insideQuotes;
+        } else if (char === "," && !insideQuotes) {
+            row.push(value);
+            value = "";
+        } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+            if (char === "\r" && next === "\n") i++;
+            row.push(value);
+            rows.push(row);
+            row = [];
+            value = "";
+        } else {
+            value += char;
+        }
+    }
+
+    row.push(value);
+
+    if (row.some(cell => String(cell).trim() !== "") || rows.length === 0) {
+        rows.push(row);
+    }
+
+    return rows;
+}
+
+function showMessage(message, type) {
+    const box = document.getElementById("message");
+    box.textContent = message;
+    box.className = "message " + type;
+}
+
+function getColumnCount(data) {
+    return data.reduce((max, row) => Math.max(max, row.length), 0);
+}
+
+function normalizeRows(data) {
+    return data.map(row => row.map(cell => String(cell ?? "")));
+}
+
+document.getElementById("fileInput").addEventListener("change", async function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    originalFileName = file.name.replace(/\.[^.]+$/, "") || "cleaned-spreadsheet";
+
+    try {
+        if (file.name.toLowerCase().endsWith(".csv")) {
+            const text = await file.text();
+            originalData = parseCSV(text);
+        } else {
+            if (typeof XLSX === "undefined") {
+                throw new Error("Excel library could not load. Check your internet connection.");
+            }
+
+            const buffer = await file.arrayBuffer();
+            const workbook = XLSX.read(buffer, { type: "array" });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+
+            originalData = XLSX.utils.sheet_to_json(firstSheet, {
+                header: 1,
+                defval: "",
+                raw: false,
+                blankrows: true
+            });
+        }
+
+        originalData = normalizeRows(originalData);
+        document.getElementById("dataInput").value = "";
+
+        if (!originalData.length) {
+            throw new Error("The uploaded spreadsheet is empty.");
+        }
+
+        showMessage("File loaded successfully: " + file.name, "success");
+    } catch (error) {
+        showMessage(error.message || "Unable to read this file.", "error");
+    }
+});
+
+function cleanSpreadsheet() {
+    const pastedText = document.getElementById("dataInput").value;
+
+    if (pastedText.trim() !== "") {
+        originalData = parseCSV(pastedText);
+    }
+
+    if (!originalData.length) {
+        showMessage("Please upload a file or paste spreadsheet data first.", "error");
+        return;
+    }
+
+    let data = normalizeRows(originalData);
+    const originalRowsCount = data.length;
+    const originalColumnCount = getColumnCount(data);
+
+    let duplicatesRemoved = 0;
+    let emptyRowsRemoved = 0;
+    let emptyColumnsRemoved = 0;
+    let blankCellsRemoved = 0;
+
+    const removeDuplicates = document.getElementById("removeDuplicates").checked;
+    const removeEmptyRows = document.getElementById("removeEmptyRows").checked;
+    const removeEmptyColumns = document.getElementById("removeEmptyColumns").checked;
+    const trimSpaces = document.getElementById("trimSpaces").checked;
+    const removeBlankCells = document.getElementById("removeBlankCells").checked;
+
+    // Trim spaces at the beginning and end of each cell.
+    if (trimSpaces) {
+        data = data.map(row => row.map(cell => String(cell).trim()));
+    }
+
+    // Keep the first row as the header; remove duplicate data rows.
+    if (removeDuplicates && data.length > 1) {
+        const header = data[0];
+        const seen = new Set();
+        const uniqueRows = [header];
+
+        for (let i = 1; i < data.length; i++) {
+            const key = JSON.stringify(data[i]);
+
+            if (seen.has(key)) {
+                duplicatesRemoved++;
+            } else {
+                seen.add(key);
+                uniqueRows.push(data[i]);
+            }
+        }
+
+        data = uniqueRows;
+    }
+
+    // Remove rows where every cell is empty.
+    if (removeEmptyRows && data.length > 1) {
+        const header = data[0];
+        const keptRows = [header];
+
+        for (let i = 1; i < data.length; i++) {
+            if (data[i].every(cell => String(cell).trim() === "")) {
+                emptyRowsRemoved++;
+            } else {
+                keptRows.push(data[i]);
+            }
+        }
+
+        data = keptRows;
+    }
+
+    // Optional: shift non-empty cells to the left in each data row.
+    if (removeBlankCells && data.length > 1) {
+        for (let i = 1; i < data.length; i++) {
+            const before = data[i].length;
+            data[i] = data[i].filter(cell => String(cell).trim() !== "");
+            blankCellsRemoved += before - data[i].length;
+        }
+    }
+
+    // Remove columns that have no data values.
+    // The header name alone does not count as column data.
+    if (removeEmptyColumns && data.length > 0) {
+        const columnCount = getColumnCount(data);
+        const keepIndexes = [];
+
+        for (let col = 0; col < columnCount; col++) {
+            const hasData = data.slice(1).some(row =>
+                String(row[col] ?? "").trim() !== ""
+            );
+
+            if (hasData || data.length === 1) {
+                keepIndexes.push(col);
+            } else {
+                emptyColumnsRemoved++;
+            }
+        }
+
+        // Keep at least one column if the entire sheet is empty.
+        if (keepIndexes.length === 0 && columnCount > 0) {
+            keepIndexes.push(0);
+            emptyColumnsRemoved = Math.max(0, emptyColumnsRemoved - 1);
+        }
+
+        data = data.map(row => keepIndexes.map(index => row[index] ?? ""));
+    }
+
+    cleanedData = data;
+
+    document.getElementById("originalRows").textContent = originalRowsCount;
+    document.getElementById("cleanedRows").textContent = data.length;
+    document.getElementById("duplicatesRemoved").textContent = duplicatesRemoved;
+    document.getElementById("emptyRowsRemoved").textContent = emptyRowsRemoved;
+
+    document.getElementById("originalColumns").textContent = originalColumnCount;
+    document.getElementById("cleanedColumns").textContent = getColumnCount(data);
+    document.getElementById("emptyColumnsRemoved").textContent = emptyColumnsRemoved;
+    document.getElementById("blankCellsRemoved").textContent = blankCellsRemoved;
+
+    renderPreview(data);
+
+    document.getElementById("results").style.display = "block";
+    showMessage("Spreadsheet cleaned successfully.", "success");
+
+    document.getElementById("results").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+function renderPreview(data) {
+    const head = document.getElementById("previewHead");
+    const body = document.getElementById("previewBody");
+
+    head.innerHTML = "";
+    body.innerHTML = "";
+
+    if (!data.length) return;
+
+    const columnCount = getColumnCount(data);
+    const headerRow = document.createElement("tr");
+
+    for (let col = 0; col < columnCount; col++) {
+        const th = document.createElement("th");
+        th.textContent = data[0][col] ?? "";
+        headerRow.appendChild(th);
+    }
+
+    head.appendChild(headerRow);
+
+    const previewRows = data.slice(1, 101);
+
+    previewRows.forEach(row => {
+        const tr = document.createElement("tr");
+
+        for (let col = 0; col < columnCount; col++) {
+            const td = document.createElement("td");
+            td.textContent = row[col] ?? "";
+            tr.appendChild(td);
+        }
+
+        body.appendChild(tr);
+    });
+
+    document.getElementById("previewCount").textContent =
+        "Showing " + Math.max(0, data.length - 1) + " data rows." +
+        (data.length > 101 ? " Preview displays the first 100 data rows." : "");
+}
+
+function downloadCSV() {
+    if (!cleanedData.length) return;
+
+    const csv = cleanedData.map(row =>
+        row.map(cell => {
+            const value = String(cell ?? "");
+            return '"' + value.replace(/"/g, '""') + '"';
+        }).join(",")
+    ).join("\r\n");
+
+    downloadFile(
+        "\uFEFF" + csv,
+        originalFileName + "-cleaned.csv",
+        "text/csv;charset=utf-8;"
+    );
+}
+
+function downloadExcel() {
+    if (!cleanedData.length) return;
+
+    if (typeof XLSX === "undefined") {
+        showMessage("Excel library could not load. Check your internet connection.", "error");
+        return;
+    }
+
+    const worksheet = XLSX.utils.aoa_to_sheet(cleanedData);
+    const workbook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Cleaned Data");
+    XLSX.writeFile(workbook, originalFileName + "-cleaned.xlsx");
+}
+
+function downloadFile(content, fileName, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+}
+
+function resetTool() {
+    originalData = [];
+    cleanedData = [];
+    originalFileName = "cleaned-spreadsheet";
+
+    document.getElementById("fileInput").value = "";
+    document.getElementById("dataInput").value = "";
+    document.getElementById("results").style.display = "none";
+    document.getElementById("message").className = "message";
+    document.getElementById("message").textContent = "";
+
+    document.getElementById("removeDuplicates").checked = true;
+    document.getElementById("removeEmptyRows").checked = true;
+    document.getElementById("removeEmptyColumns").checked = true;
+    document.getElementById("trimSpaces").checked = true;
+    document.getElementById("removeBlankCells").checked = false;
+}
+</script>
+
+</body>
+</html>

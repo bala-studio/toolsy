@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HR & Management Tools | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/homepage.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            width: 100%;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 15px 0;
+        }
+
+        .navbar .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar .logo {
+            font-size: 27px;
+            font-weight: 800;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .navbar .logo span {
+            color: #10B981;
+        }
+
+        .navbar nav {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .navbar nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .navbar nav a:hover {
+            color: #10B981;
+        }
+
+        #theme-toggle {
+            background: #10B981;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        #theme-toggle:hover {
+            background: #059669;
+        }
+
+        /* HERO */
+
+        .category-hero {
+            padding: 65px 20px 35px;
+            text-align: center;
+        }
+
+        .category-hero h1 {
+            font-size: clamp(30px, 5vw, 46px);
+            margin-bottom: 12px;
+        }
+
+        .category-hero p {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .category-search {
+            max-width: 550px;
+            margin: 25px auto;
+        }
+
+        .category-search input {
+            width: 100%;
+            padding: 15px 18px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--text);
+            outline: none;
+            font-size: 15px;
+        }
+
+        .category-search input:focus {
+            border-color: #10B981;
+        }
+
+        .back-home {
+            display: inline-block;
+            margin-top: 15px;
+            color: #10B981;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* TOOL CARDS */
+
+        .category-tools {
+            max-width: 1200px;
+            margin: auto;
+            padding: 25px 20px 80px;
+        }
+
+        .category-tools .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 22px;
+        }
+
+        .category-tools .tool-card {
+            display: block;
+            padding: 26px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--surface);
+            color: var(--text);
+            text-decoration: none;
+            transition: 0.25s ease;
+        }
+
+        .category-tools .tool-card:hover {
+            transform: translateY(-5px);
+            border-color: #10B981;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.10);
+        }
+
+        .category-tools .tool-card h3 {
+            margin: 0 0 12px;
+            font-size: 19px;
+        }
+
+        .category-tools .tool-card p {
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        #no-results {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 600px) {
+            .navbar .container {
+                padding: 0 15px;
+            }
+
+            .navbar .logo {
+                font-size: 23px;
+            }
+
+            .navbar nav {
+                gap: 12px;
+            }
+
+            .navbar nav a {
+                font-size: 12px;
+            }
+
+            #theme-toggle {
+                padding: 9px 11px;
+                font-size: 11px;
+            }
+
+            .category-hero {
+                padding-top: 45px;
+            }
+
+            .category-tools .tool-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <header class="navbar">
+        <div class="container">
+
+            <a href="index.html" class="logo">
+                Toolsy<span>.</span>
+            </a>
+
+            <nav>
+                <a href="hr-management.html">HR Management</a>
+                <a href="index.html">Home</a>
+
+                <button id="theme-toggle" type="button">
+                    Switch Theme
+                </button>
+            </nav>
+
+        </div>
+    </header>
+
+    <main>
+
+        <!-- HERO SECTION -->
+
+        <section class="category-hero">
+
+            <div class="container">
+
+                <h1>HR & Management Tools</h1>
+
+                <p>
+                    Useful tools for employee and workplace management.
+                </p>
+
+                <div class="category-search">
+
+                    <input
+                        type="search"
+                        id="category-search"
+                        placeholder="Search HR tools..."
+                        aria-label="Search HR tools"
+                    >
+
+                </div>
+
+                <a href="index.html" class="back-home">
+                    ← Back to Home
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- TOOLS SECTION -->
+
+        <section class="category-tools">
+
+            <div class="tool-grid" id="category-tool-grid"></div>
+
+            <p id="no-results" hidden>
+                No tools found.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- SCRIPTS -->
+
+    <script src="js/tools-data.js"></script>
+    <script src="js/theme.js"></script>
+
+    <script>
+
+        const category = "hr-management";
+
+        const grid = document.getElementById("category-tool-grid");
+        const searchInput = document.getElementById("category-search");
+        const noResults = document.getElementById("no-results");
+
+        function displayTools() {
+
+            const query = searchInput.value.trim().toLowerCase();
+
+            const tools = window.toolsData.filter(tool =>
+
+                tool.category === category &&
+
+                (
+                    tool.name.toLowerCase().includes(query) ||
+                    tool.description.toLowerCase().includes(query)
+                )
+
+            );
+
+            grid.innerHTML = tools.map(tool => `
+
+                <a href="${tool.id}.html" class="tool-card">
+
+                    <h3>${tool.name}</h3>
+
+                    <p>${tool.description}</p>
+
+                </a>
+
+            `).join("");
+
+            noResults.hidden = tools.length !== 0;
+
+        }
+
+        searchInput.addEventListener("input", displayTools);
+
+        document.getElementById("theme-toggle").addEventListener("click", () => {
+
+            ThemeController.toggle();
+
+        });
+
+        displayTools();
+
+    </script>
+
+</body>
+</html>

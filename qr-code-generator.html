@@ -1,0 +1,632 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/homepage.css">
+
+    <style>
+        /* Navbar */
+
+        .navbar .container {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            flex-wrap: nowrap !important;
+            gap: 12px;
+            min-height: 72px;
+        }
+
+        .navbar .logo {
+            flex-shrink: 0;
+            text-decoration: none;
+        }
+
+        .navbar nav {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: flex-end;
+            flex-wrap: nowrap;
+            gap: 14px;
+            margin-left: auto;
+        }
+
+        .navbar nav a,
+        .navbar nav .btn {
+            white-space: nowrap;
+        }
+
+        /* Main Card */
+
+        .qr-card {
+            max-width: 750px;
+            margin: 35px auto;
+            padding: 30px;
+            border-radius: 16px;
+            transition: 0.2s;
+        }
+
+        html[data-theme="dark"] .qr-card {
+            background: #1f2937;
+            color: #f9fafb;
+            border: 1px solid #374151;
+        }
+
+        html[data-theme="light"] .qr-card {
+            background: #ffffff;
+            color: #111827;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .qr-card h3,
+        .qr-card label,
+        .qr-card p {
+            color: inherit;
+        }
+
+        /* Form */
+
+        .field-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        #qr-input,
+        .qr-select {
+            width: 100%;
+            padding: 13px;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+            margin-bottom: 20px;
+        }
+
+        html[data-theme="dark"] #qr-input,
+        html[data-theme="dark"] .qr-select {
+            background: #111827;
+            color: #f9fafb;
+            border: 1px solid #374151;
+        }
+
+        html[data-theme="light"] #qr-input,
+        html[data-theme="light"] .qr-select {
+            background: #f9fafb;
+            color: #111827;
+            border: 1px solid #d1d5db;
+        }
+
+        #qr-input:focus,
+        .qr-select:focus {
+            border-color: #10b981;
+        }
+
+        #qr-input {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        /* Customization */
+
+        .custom-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .color-field {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .color-field input {
+            width: 55px;
+            height: 40px;
+            padding: 3px;
+            border: 1px solid #9ca3af;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        /* Buttons */
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            min-width: 130px;
+        }
+
+        /* QR Preview */
+
+        .preview-section {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .qr-preview {
+            min-height: 280px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            margin-top: 15px;
+            border-radius: 12px;
+        }
+
+        html[data-theme="dark"] .qr-preview {
+            background: #111827;
+            border: 1px solid #374151;
+        }
+
+        html[data-theme="light"] .qr-preview {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        #qrcode canvas,
+        #qrcode img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        #qr-placeholder {
+            color: #9ca3af;
+            font-size: 14px;
+        }
+
+        #status-message {
+            min-height: 20px;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+
+        @media(max-width: 480px) {
+            .navbar .container {
+                gap: 6px;
+            }
+
+            .navbar nav {
+                gap: 7px;
+            }
+
+            .navbar nav a {
+                font-size: 12px;
+            }
+
+            .navbar nav .btn {
+                padding: 8px 9px;
+                font-size: 11px;
+            }
+
+            .qr-card {
+                padding: 20px 15px;
+            }
+
+            .custom-options {
+                grid-template-columns: 1fr;
+            }
+
+            .qr-preview {
+                min-height: 230px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+
+    <header class="navbar">
+        <div class="container">
+
+            <a href="index.html" class="logo">
+                Toolsy<span>.</span>
+            </a>
+
+            <nav>
+                <a href="utilities.html">General Utilities</a>
+                <a href="index.html">Home</a>
+                <button class="btn" id="theme-toggle" type="button">
+                    Switch Theme
+                </button>
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Main Content -->
+
+    <main class="container">
+
+        <section class="tool-header">
+            <h1>QR Code Generator</h1>
+            <p>Generate and download QR codes for text and URLs.</p>
+        </section>
+
+        <section class="qr-card">
+
+            <!-- Input -->
+
+            <label class="field-label" for="qr-input">
+                Enter Text or URL
+            </label>
+
+            <textarea
+                id="qr-input"
+                placeholder="Enter your website URL or any text here..."
+            ></textarea>
+
+            <!-- Size -->
+
+            <div class="custom-options">
+
+                <div>
+                    <label class="field-label" for="qr-size">
+                        QR Code Size
+                    </label>
+
+                    <select id="qr-size" class="qr-select">
+                        <option value="128">128 × 128</option>
+                        <option value="200" selected>200 × 200</option>
+                        <option value="256">256 × 256</option>
+                        <option value="300">300 × 300</option>
+                        <option value="400">400 × 400</option>
+                    </select>
+                </div>
+
+                <!-- Foreground Color -->
+
+                <div>
+                    <label class="field-label" for="qr-dark">
+                        QR Code Color
+                    </label>
+
+                    <div class="color-field">
+                        <input type="color" id="qr-dark" value="#000000">
+                        <span id="dark-color-value">#000000</span>
+                    </div>
+                </div>
+
+                <!-- Background Color -->
+
+                <div>
+                    <label class="field-label" for="qr-light">
+                        Background Color
+                    </label>
+
+                    <div class="color-field">
+                        <input type="color" id="qr-light" value="#ffffff">
+                        <span id="light-color-value">#FFFFFF</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Generate -->
+
+            <div class="action-buttons">
+
+                <button class="btn" id="generate-btn" type="button">
+                    Generate QR Code
+                </button>
+
+                <button class="btn" id="clear-btn" type="button">
+                    Clear
+                </button>
+
+            </div>
+
+            <!-- Preview -->
+
+            <div class="preview-section">
+
+                <h3>QR Code Preview</h3>
+
+                <div class="qr-preview">
+
+                    <div id="qr-placeholder">
+                        Your QR Code will appear here.
+                    </div>
+
+                    <div id="qrcode"></div>
+
+                </div>
+
+                <!-- Download and Copy -->
+
+                <div class="action-buttons">
+
+                    <button class="btn" id="download-btn" type="button" disabled>
+                        Download PNG
+                    </button>
+
+                    <button class="btn" id="copy-btn" type="button" disabled>
+                        Copy QR Code
+                    </button>
+
+                </div>
+
+            </div>
+
+            <p id="status-message" aria-live="polite"></p>
+
+        </section>
+
+    </main>
+
+    <!-- QR Code Library -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Theme Script -->
+
+    <script src="js/theme.js"></script>
+
+    <script>
+
+        // Elements
+
+        const qrInput = document.getElementById("qr-input");
+        const qrSize = document.getElementById("qr-size");
+        const qrDark = document.getElementById("qr-dark");
+        const qrLight = document.getElementById("qr-light");
+
+        const qrContainer = document.getElementById("qrcode");
+        const placeholder = document.getElementById("qr-placeholder");
+
+        const downloadBtn = document.getElementById("download-btn");
+        const copyBtn = document.getElementById("copy-btn");
+
+        const statusMessage = document.getElementById("status-message");
+
+        let qrGenerated = false;
+
+
+        // Color Labels
+
+        qrDark.addEventListener("input", () => {
+            document.getElementById("dark-color-value").textContent =
+                qrDark.value.toUpperCase();
+        });
+
+        qrLight.addEventListener("input", () => {
+            document.getElementById("light-color-value").textContent =
+                qrLight.value.toUpperCase();
+        });
+
+
+        // Generate QR Code
+
+        function generateQRCode() {
+
+            const text = qrInput.value.trim();
+
+            if (!text) {
+                statusMessage.textContent = "Please enter some text or URL.";
+                return;
+            }
+
+            if (typeof QRCode === "undefined") {
+                statusMessage.textContent =
+                    "QR library could not load. Check your internet connection and refresh.";
+                return;
+            }
+
+            qrContainer.innerHTML = "";
+
+            const size = Number(qrSize.value);
+
+            try {
+
+                new QRCode(qrContainer, {
+                    text: text,
+                    width: size,
+                    height: size,
+                    colorDark: qrDark.value,
+                    colorLight: qrLight.value,
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+
+                qrGenerated = true;
+
+                placeholder.style.display = "none";
+
+                downloadBtn.disabled = false;
+                copyBtn.disabled = false;
+
+                statusMessage.textContent =
+                    "QR Code generated successfully.";
+
+            } catch (error) {
+
+                qrGenerated = false;
+
+                statusMessage.textContent =
+                    "Unable to generate QR Code. Try shorter text.";
+
+            }
+
+        }
+
+
+        // Get QR Canvas
+
+        function getQRCanvas() {
+
+            const canvas = qrContainer.querySelector("canvas");
+
+            if (canvas) {
+                return canvas;
+            }
+
+            return null;
+        }
+
+
+        // Generate Button
+
+        document
+            .getElementById("generate-btn")
+            .addEventListener("click", generateQRCode);
+
+
+        // Download PNG
+
+        downloadBtn.addEventListener("click", () => {
+
+            if (!qrGenerated) return;
+
+            const canvas = getQRCanvas();
+
+            if (!canvas) {
+                statusMessage.textContent =
+                    "QR image is not ready yet.";
+                return;
+            }
+
+            const link = document.createElement("a");
+
+            link.download = "toolsy-qr-code.png";
+
+            link.href = canvas.toDataURL("image/png");
+
+            link.click();
+
+            statusMessage.textContent =
+                "QR Code downloaded successfully.";
+
+        });
+
+
+        // Copy QR Code
+
+        copyBtn.addEventListener("click", async () => {
+
+            if (!qrGenerated) return;
+
+            const canvas = getQRCanvas();
+
+            if (!canvas) {
+                statusMessage.textContent =
+                    "QR image is not ready yet.";
+                return;
+            }
+
+            try {
+
+                const blob = await new Promise(resolve =>
+                    canvas.toBlob(resolve, "image/png")
+                );
+
+                if (!blob || !navigator.clipboard || !window.ClipboardItem) {
+                    throw new Error("Image clipboard not supported");
+                }
+
+                await navigator.clipboard.write([
+                    new ClipboardItem({
+                        "image/png": blob
+                    })
+                ]);
+
+                statusMessage.textContent =
+                    "QR Code copied successfully.";
+
+            } catch {
+
+                statusMessage.textContent =
+                    "Copy not supported by this browser. Please download the PNG instead.";
+
+            }
+
+        });
+
+
+        // Clear Button
+
+        document
+            .getElementById("clear-btn")
+            .addEventListener("click", () => {
+
+                qrInput.value = "";
+
+                qrSize.value = "200";
+
+                qrDark.value = "#000000";
+                qrLight.value = "#ffffff";
+
+                document.getElementById("dark-color-value").textContent =
+                    "#000000";
+
+                document.getElementById("light-color-value").textContent =
+                    "#FFFFFF";
+
+                qrContainer.innerHTML = "";
+
+                placeholder.style.display = "block";
+
+                qrGenerated = false;
+
+                downloadBtn.disabled = true;
+                copyBtn.disabled = true;
+
+                statusMessage.textContent =
+                    "Cleared successfully.";
+
+            });
+
+
+        // Theme Toggle
+
+        document
+            .getElementById("theme-toggle")
+            .addEventListener("click", () => {
+
+                ThemeController.toggle();
+
+            });
+
+
+        // Regenerate QR when options change if a QR already exists
+
+        qrSize.addEventListener("change", () => {
+            if (qrGenerated) generateQRCode();
+        });
+
+        qrDark.addEventListener("change", () => {
+            if (qrGenerated) generateQRCode();
+        });
+
+        qrLight.addEventListener("change", () => {
+            if (qrGenerated) generateQRCode();
+        });
+
+    </script>
+
+</body>
+</html>

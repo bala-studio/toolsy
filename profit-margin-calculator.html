@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profit Margin Calculator | Toolsy</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    .navbar {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .navbar .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .logo {
+      color: var(--text);
+      font-size: 25px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .logo span { color: #10B981; }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    #theme-toggle {
+      border: none;
+      background: #10B981;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 0 20px;
+    }
+
+    .page-header {
+      text-align: center;
+      padding: 45px 0 25px;
+    }
+
+    .page-header h1 {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .page-header p { color: var(--muted); }
+
+    .calculator {
+      max-width: 650px;
+      margin: 0 auto 60px;
+      padding: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .field { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+    }
+
+    input:focus { border-color: #10B981; }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .button-row button {
+      flex: 1;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .calculate-btn {
+      background: #10B981;
+      color: white;
+    }
+
+    .reset-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border) !important;
+    }
+
+    .error {
+      color: #EF4444;
+      font-size: 13px;
+      margin-top: 12px;
+      min-height: 18px;
+    }
+
+    .results {
+      display: none;
+      margin-top: 25px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .results h2 {
+      font-size: 20px;
+      margin: 0 0 18px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .result-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .result-card p {
+      color: var(--muted);
+      margin: 0 0 8px;
+      font-size: 13px;
+    }
+
+    .result-card strong {
+      font-size: 21px;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      margin-top: 15px;
+      padding: 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .profit {
+      color: #059669;
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .loss {
+      color: #EF4444;
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .break-even {
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      .navbar .container {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      nav { gap: 13px; }
+      .page-header h1 { font-size: 26px; }
+      .calculator { padding: 20px; }
+      .result-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">Toolsy<span>.</span></a>
+      <nav>
+        <a href="finance.html">Finance Tools</a>
+        <a href="index.html">Home</a>
+        <button id="theme-toggle" type="button">Switch Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <h1>Profit Margin Calculator</h1>
+      <p>Calculate your profit, loss, profit margin and markup percentage easily.</p>
+    </section>
+
+    <section class="calculator">
+      <form id="profit-form">
+        <div class="field">
+          <label for="cost-price">Cost Price (₹)</label>
+          <input type="number" id="cost-price" min="0" step="0.01"
+                 placeholder="Enter cost price" required>
+        </div>
+
+        <div class="field">
+          <label for="selling-price">Selling Price (₹)</label>
+          <input type="number" id="selling-price" min="0" step="0.01"
+                 placeholder="Enter selling price" required>
+        </div>
+
+        <div class="button-row">
+          <button type="submit" class="calculate-btn">Calculate</button>
+          <button type="reset" class="reset-btn">Reset</button>
+        </div>
+
+        <div class="error" id="error-message" role="alert"></div>
+      </form>
+
+      <section class="results" id="results" aria-live="polite">
+        <h2>Calculation Results</h2>
+
+        <div class="result-grid">
+          <div class="result-card">
+            <p>Profit / Loss Amount</p>
+            <strong id="profit-amount">₹0.00</strong>
+          </div>
+
+          <div class="result-card">
+            <p>Profit Margin</p>
+            <strong id="profit-margin">0.00%</strong>
+          </div>
+
+          <div class="result-card">
+            <p>Markup Percentage</p>
+            <strong id="markup">0.00%</strong>
+          </div>
+
+          <div class="result-card">
+            <p>Cost Price</p>
+            <strong id="result-cost">₹0.00</strong>
+          </div>
+
+          <div class="result-card">
+            <p>Selling Price</p>
+            <strong id="result-selling">₹0.00</strong>
+          </div>
+        </div>
+
+        <div class="status" id="status"></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="js/theme.js"></script>
+  <script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      ThemeController.toggle();
+    });
+
+    const form = document.getElementById("profit-form");
+    const results = document.getElementById("results");
+    const errorMessage = document.getElementById("error-message");
+
+    const money = value => "₹" + value.toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const cost = Number(document.getElementById("cost-price").value);
+      const selling = Number(document.getElementById("selling-price").value);
+
+      errorMessage.textContent = "";
+      results.style.display = "none";
+
+      if (
+        document.getElementById("cost-price").value.trim() === "" ||
+        document.getElementById("selling-price").value.trim() === "" ||
+        !Number.isFinite(cost) ||
+        !Number.isFinite(selling) ||
+        cost <= 0 ||
+        selling < 0
+      ) {
+        errorMessage.textContent =
+          "Please enter a valid cost price greater than 0 and a selling price of 0 or more.";
+        return;
+      }
+
+      const difference = selling - cost;
+      const margin = (difference / selling) * 100;
+      const markup = (difference / cost) * 100;
+
+      document.getElementById("profit-amount").textContent =
+        (difference >= 0 ? "+" : "-") + money(Math.abs(difference));
+
+      document.getElementById("profit-margin").textContent =
+        (selling === 0 ? "N/A" : margin.toFixed(2) + "%");
+
+      document.getElementById("markup").textContent =
+        markup.toFixed(2) + "%";
+
+      document.getElementById("result-cost").textContent = money(cost);
+      document.getElementById("result-selling").textContent = money(selling);
+
+      const status = document.getElementById("status");
+
+      if (difference > 0) {
+        status.textContent = "Profit";
+        status.className = "status profit";
+      } else if (difference < 0) {
+        status.textContent = "Loss";
+        status.className = "status loss";
+      } else {
+        status.textContent = "Break-even (No Profit, No Loss)";
+        status.className = "status break-even";
+      }
+
+      results.style.display = "block";
+    });
+
+    form.addEventListener("reset", function() {
+      errorMessage.textContent = "";
+      results.style.display = "none";
+    });
+  </script>
+</body>
+</html>

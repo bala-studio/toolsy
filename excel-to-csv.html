@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel to CSV Converter | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+
+    <style>
+        .converter-container {
+            max-width: 1000px;
+            margin: 45px auto;
+            padding: 20px;
+        }
+
+        .page-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .page-heading h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .converter-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        .converter-card h2 {
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+
+        input[type="file"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--text);
+            margin-bottom: 15px;
+            color-scheme: light dark;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .primary-btn {
+            background: #10B981;
+            color: white;
+        }
+
+        .secondary-btn {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        button:hover {
+            opacity: 0.88;
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .success {
+            display: block;
+            background: rgba(16, 185, 129, 0.12);
+            color: #10B981;
+        }
+
+        .error {
+            display: block;
+            background: rgba(239, 68, 68, 0.12);
+            color: #EF4444;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            border: 1px solid var(--border);
+            padding: 11px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: rgba(16, 185, 129, 0.12);
+        }
+
+        .file-info {
+            color: var(--text);
+            opacity: 0.75;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 600px) {
+            .converter-container {
+                padding: 12px;
+            }
+
+            .converter-card {
+                padding: 17px;
+            }
+
+            .page-heading h1 {
+                font-size: 27px;
+            }
+
+            .button-group button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">Toolsy<span>.</span></a>
+
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="excel-office.html">Excel & Office</a>
+                <button class="secondary-btn" onclick="ThemeController.toggle()">
+                    Switch Theme
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="converter-container">
+
+        <div class="page-heading">
+            <h1>Excel to CSV Converter</h1>
+            <p>Convert Excel worksheets into downloadable CSV files.</p>
+        </div>
+
+        <section class="converter-card">
+            <h2>Upload Excel File</h2>
+
+            <input type="file" id="excelFile"
+                accept=".xlsx,.xls,.xlsm,.xlsb">
+
+            <p class="file-info">
+                Supported formats: XLSX, XLS, XLSM and XLSB.
+            </p>
+
+            <label for="sheetSelect">Select Worksheet</label>
+            <select id="sheetSelect" disabled>
+                <option value="">Upload an Excel file first</option>
+            </select>
+
+            <div class="button-group">
+                <button class="primary-btn" onclick="loadSheet()">
+                    Preview Worksheet
+                </button>
+
+                <button class="secondary-btn" onclick="resetTool()">
+                    Reset
+                </button>
+            </div>
+
+            <div id="status" class="status"></div>
+        </section>
+
+        <section class="converter-card">
+            <h2>CSV Preview</h2>
+
+            <p id="previewInfo">No worksheet loaded yet.</p>
+
+            <div class="table-wrapper" id="previewTable"></div>
+
+            <div class="button-group">
+                <button class="primary-btn" id="downloadBtn"
+                    onclick="downloadCSV()" disabled>
+                    Download CSV
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/theme.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <script>
+        let workbook = null;
+        let currentData = [];
+
+        const excelFile = document.getElementById("excelFile");
+        const sheetSelect = document.getElementById("sheetSelect");
+        const statusBox = document.getElementById("status");
+        const previewTable = document.getElementById("previewTable");
+        const previewInfo = document.getElementById("previewInfo");
+        const downloadBtn = document.getElementById("downloadBtn");
+
+        function showStatus(message, type) {
+            statusBox.textContent = message;
+            statusBox.className = "status " + type;
+        }
+
+        excelFile.addEventListener("change", function () {
+            const file = this.files[0];
+
+            if (!file) return;
+
+            const allowedExtensions = [".xlsx", ".xls", ".xlsm", ".xlsb"];
+            const fileName = file.name.toLowerCase();
+
+            if (!allowedExtensions.some(ext => fileName.endsWith(ext))) {
+                showStatus("Please select a supported Excel file.", "error");
+                return;
+            }
+
+            if (typeof XLSX === "undefined") {
+                showStatus("Excel library could not load. Check your internet connection.", "error");
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                try {
+                    const data = new Uint8Array(event.target.result);
+
+                    workbook = XLSX.read(data, {
+                        type: "array"
+                    });
+
+                    if (!workbook.SheetNames.length) {
+                        showStatus("No worksheets found in this file.", "error");
+                        return;
+                    }
+
+                    sheetSelect.innerHTML = "";
+
+                    workbook.SheetNames.forEach((name, index) => {
+                        const option = document.createElement("option");
+                        option.value = name;
+                        option.textContent = name;
+                        sheetSelect.appendChild(option);
+                    });
+
+                    sheetSelect.disabled = false;
+
+                    showStatus(
+                        "Excel file loaded successfully! Select a worksheet.",
+                        "success"
+                    );
+
+                } catch (error) {
+                    workbook = null;
+                    sheetSelect.disabled = true;
+                    showStatus("Unable to read this Excel file.", "error");
+                }
+            };
+
+            reader.onerror = function () {
+                showStatus("Unable to read the selected file.", "error");
+            };
+
+            reader.readAsArrayBuffer(file);
+        });
+
+        function loadSheet() {
+            if (!workbook) {
+                showStatus("Please upload an Excel file first.", "error");
+                return;
+            }
+
+            const selectedSheet = sheetSelect.value;
+
+            if (!selectedSheet) {
+                showStatus("Please select a worksheet.", "error");
+                return;
+            }
+
+            try {
+                const worksheet = workbook.Sheets[selectedSheet];
+
+                currentData = XLSX.utils.sheet_to_json(worksheet, {
+                    header: 1,
+                    defval: "",
+                    raw: false
+                });
+
+                if (!currentData.length) {
+                    showStatus("The selected worksheet is empty.", "error");
+                    downloadBtn.disabled = true;
+                    return;
+                }
+
+                renderPreview();
+                downloadBtn.disabled = false;
+
+                showStatus("Worksheet loaded successfully!", "success");
+
+            } catch (error) {
+                showStatus("Unable to process this worksheet.", "error");
+            }
+        }
+
+        function renderPreview() {
+            const headers = currentData[0] || [];
+            const dataRows = currentData.length - 1;
+
+            previewInfo.textContent =
+                "Total Rows: " + dataRows +
+                " | Total Columns: " + headers.length;
+
+            let html = "<table><thead><tr>";
+
+            headers.forEach(header => {
+                html += "<th>" + escapeHTML(header) + "</th>";
+            });
+
+            html += "</tr></thead><tbody>";
+
+            currentData.slice(1, 11).forEach(row => {
+                html += "<tr>";
+
+                headers.forEach((header, index) => {
+                    html += "<td>" + escapeHTML(row[index] ?? "") + "</td>";
+                });
+
+                html += "</tr>";
+            });
+
+            html += "</tbody></table>";
+
+            if (dataRows > 10) {
+                html += "<p class='file-info'>Showing first 10 data rows.</p>";
+            }
+
+            previewTable.innerHTML = html;
+        }
+
+        function escapeHTML(value) {
+            return String(value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function downloadCSV() {
+            if (!currentData.length) {
+                showStatus("Please preview a worksheet first.", "error");
+                return;
+            }
+
+            const worksheet = XLSX.utils.aoa_to_sheet(currentData);
+
+            const csv = XLSX.utils.sheet_to_csv(worksheet);
+
+            const blob = new Blob(
+                ["\uFEFF" + csv],
+                { type: "text/csv;charset=utf-8;" }
+            );
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            const sheetName = sheetSelect.value || "worksheet";
+
+            link.href = url;
+            link.download = sheetName.replace(/[\\/:*?"<>|]/g, "_") + ".csv";
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            URL.revokeObjectURL(url);
+
+            showStatus("CSV file downloaded successfully!", "success");
+        }
+
+        function resetTool() {
+            workbook = null;
+            currentData = [];
+
+            excelFile.value = "";
+            sheetSelect.innerHTML =
+                '<option value="">Upload an Excel file first</option>';
+
+            sheetSelect.disabled = true;
+
+            previewTable.innerHTML = "";
+            previewInfo.textContent = "No worksheet loaded yet.";
+
+            downloadBtn.disabled = true;
+
+            statusBox.textContent = "";
+            statusBox.className = "status";
+        }
+    </script>
+
+</body>
+</html>

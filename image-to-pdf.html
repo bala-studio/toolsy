@@ -1,0 +1,557 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image to PDF | Toolsy</title>
+<link rel="stylesheet" href="css/design-system.css">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 72px;
+    flex-wrap: wrap;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1.2px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.logo span { color: #10B981; }
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.nav-links a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.theme-btn, .primary-btn, .secondary-btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.theme-btn, .primary-btn {
+    background: #10B981;
+    color: white;
+}
+
+.secondary-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+main { padding: 45px 0 70px; }
+
+.heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.heading h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+.heading p {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px;
+    margin-bottom: 22px;
+}
+
+.upload-box {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 42px 20px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.upload-box:hover { border-color: #10B981; }
+
+.upload-box h3 { margin: 0 0 10px; }
+
+.upload-box p {
+    color: var(--muted);
+    margin-bottom: 18px;
+}
+
+input[type="file"] { display: none; }
+
+.muted {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.image-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.image-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    min-width: 0;
+}
+
+.image-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: contain;
+    background: rgba(128,128,128,.08);
+    border-radius: 7px;
+}
+
+.image-card p {
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.image-actions {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.image-actions button {
+    flex: 1;
+    min-width: 55px;
+    padding: 8px 6px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.image-actions .remove { color: #EF4444; }
+
+.options {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+select {
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.status {
+    margin-top: 18px;
+    color: #10B981;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media(max-width:600px) {
+    .heading h1 { font-size: 28px; }
+    .nav-links { gap: 12px; }
+    .panel { padding: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="container">
+    <nav class="navbar">
+        <a href="index.html" class="logo">Toolsy<span>.</span></a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="pdf-documents.html">PDF & Documents</a>
+            <button class="theme-btn" onclick="ThemeController.toggle()">Switch Theme</button>
+        </div>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <h1>Image to PDF Converter</h1>
+        <p>Convert multiple images into one PDF document.<br>
+        Arrange your images and download your PDF easily.</p>
+    </section>
+
+    <section class="panel">
+        <div class="upload-box" id="uploadBox">
+            <h3>Upload Your Images</h3>
+            <p>Drag and drop images here or browse files</p>
+            <button class="primary-btn" type="button"
+                onclick="document.getElementById('imageInput').click()">
+                Choose Images
+            </button>
+            <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" multiple>
+            <p class="muted">Supported formats: JPG, PNG, WebP</p>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+                <h3 style="margin:0 0 7px;">Selected Images</h3>
+                <span class="muted" id="imageCount">0 images selected</span>
+            </div>
+            <button class="secondary-btn" id="clearBtn">Clear All</button>
+        </div>
+
+        <div class="image-list" id="imageList"></div>
+    </section>
+
+    <section class="panel">
+        <h3>PDF Settings</h3>
+
+        <div class="options">
+            <label for="pageSize">Page Size:</label>
+            <select id="pageSize">
+                <option value="a4">A4</option>
+                <option value="letter">Letter</option>
+                <option value="fit">Fit to Image</option>
+            </select>
+
+            <label for="orientation">Orientation:</label>
+            <select id="orientation">
+                <option value="auto">Auto</option>
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+            </select>
+
+            <label for="margin">Margin:</label>
+            <select id="margin">
+                <option value="0">None</option>
+                <option value="20" selected>Small</option>
+                <option value="40">Medium</option>
+                <option value="60">Large</option>
+            </select>
+        </div>
+
+        <div class="actions">
+            <button class="primary-btn" id="convertBtn" disabled>
+                Convert to PDF
+            </button>
+            <button class="secondary-btn" id="resetBtn">Reset</button>
+        </div>
+
+        <div class="status" id="status"></div>
+    </section>
+
+</main>
+
+<script src="js/theme.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+
+<script>
+const imageInput = document.getElementById("imageInput");
+const uploadBox = document.getElementById("uploadBox");
+const imageList = document.getElementById("imageList");
+const imageCount = document.getElementById("imageCount");
+const convertBtn = document.getElementById("convertBtn");
+const statusBox = document.getElementById("status");
+
+let images = [];
+
+function updateUI() {
+    imageList.innerHTML = "";
+    imageCount.textContent = `${images.length} image(s) selected`;
+    convertBtn.disabled = images.length === 0;
+
+    images.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "image-card";
+
+        const img = document.createElement("img");
+        img.src = item.url;
+        img.alt = item.file.name;
+
+        const name = document.createElement("p");
+        name.textContent = `${index + 1}. ${item.file.name}`;
+
+        const actions = document.createElement("div");
+        actions.className = "image-actions";
+
+        const up = document.createElement("button");
+        up.textContent = "↑";
+        up.title = "Move up";
+        up.disabled = index === 0;
+        up.addEventListener("click", () => moveImage(index, -1));
+
+        const down = document.createElement("button");
+        down.textContent = "↓";
+        down.title = "Move down";
+        down.disabled = index === images.length - 1;
+        down.addEventListener("click", () => moveImage(index, 1));
+
+        const remove = document.createElement("button");
+        remove.textContent = "Remove";
+        remove.className = "remove";
+        remove.addEventListener("click", () => removeImage(index));
+
+        actions.append(up, down, remove);
+        card.append(img, name, actions);
+        imageList.appendChild(card);
+    });
+}
+
+function addImages(fileList) {
+    const files = Array.from(fileList);
+
+    const validFiles = files.filter(file =>
+        ["image/jpeg", "image/png", "image/webp"].includes(file.type)
+    );
+
+    if (validFiles.length !== files.length) {
+        statusBox.textContent =
+            "Some files were skipped. Only JPG, PNG and WebP are supported.";
+    } else {
+        statusBox.textContent = "";
+    }
+
+    validFiles.forEach(file => {
+        images.push({
+            file,
+            url: URL.createObjectURL(file)
+        });
+    });
+
+    updateUI();
+    imageInput.value = "";
+}
+
+function moveImage(index, direction) {
+    const target = index + direction;
+    if (target < 0 || target >= images.length) return;
+
+    [images[index], images[target]] = [images[target], images[index]];
+    updateUI();
+}
+
+function removeImage(index) {
+    URL.revokeObjectURL(images[index].url);
+    images.splice(index, 1);
+    updateUI();
+}
+
+imageInput.addEventListener("change", event => {
+    addImages(event.target.files);
+});
+
+uploadBox.addEventListener("dragover", event => {
+    event.preventDefault();
+    uploadBox.style.borderColor = "#10B981";
+});
+
+uploadBox.addEventListener("dragleave", () => {
+    uploadBox.style.borderColor = "";
+});
+
+uploadBox.addEventListener("drop", event => {
+    event.preventDefault();
+    uploadBox.style.borderColor = "";
+    addImages(event.dataTransfer.files);
+});
+
+document.getElementById("clearBtn").addEventListener("click", clearImages);
+document.getElementById("resetBtn").addEventListener("click", clearImages);
+
+function clearImages() {
+    images.forEach(item => URL.revokeObjectURL(item.url));
+    images = [];
+    updateUI();
+    statusBox.textContent = "";
+}
+
+convertBtn.addEventListener("click", async () => {
+    if (!images.length) return;
+
+    convertBtn.disabled = true;
+    statusBox.textContent = "Creating PDF...";
+
+    try {
+        const { PDFDocument } = PDFLib;
+        const pdfDoc = await PDFDocument.create();
+
+        const pageSize = document.getElementById("pageSize").value;
+        const orientation = document.getElementById("orientation").value;
+        const margin = Number(document.getElementById("margin").value);
+
+        for (let i = 0; i < images.length; i++) {
+            statusBox.textContent =
+                `Adding image ${i + 1} of ${images.length}...`;
+
+            const file = images[i].file;
+            const bytes = await file.arrayBuffer();
+
+            let embeddedImage;
+
+            if (file.type === "image/png") {
+                embeddedImage = await pdfDoc.embedPng(bytes);
+            } else if (file.type === "image/jpeg") {
+                embeddedImage = await pdfDoc.embedJpg(bytes);
+            } else {
+                const bitmap = await createImageBitmap(file);
+                const canvas = document.createElement("canvas");
+                canvas.width = bitmap.width;
+                canvas.height = bitmap.height;
+
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(bitmap, 0, 0);
+
+                const jpegBlob = await new Promise(resolve =>
+                    canvas.toBlob(resolve, "image/jpeg", 0.95)
+                );
+
+                if (!jpegBlob) throw new Error("Image conversion failed.");
+
+                const jpegBytes = await jpegBlob.arrayBuffer();
+                embeddedImage = await pdfDoc.embedJpg(jpegBytes);
+                bitmap.close();
+            }
+
+            const imageWidth = embeddedImage.width;
+            const imageHeight = embeddedImage.height;
+
+            let pageWidth;
+            let pageHeight;
+
+            if (pageSize === "fit") {
+                pageWidth = imageWidth + margin * 2;
+                pageHeight = imageHeight + margin * 2;
+            } else {
+                if (pageSize === "letter") {
+                    pageWidth = 612;
+                    pageHeight = 792;
+                } else {
+                    pageWidth = 595.28;
+                    pageHeight = 841.89;
+                }
+
+                const isLandscape =
+                    orientation === "landscape" ||
+                    (orientation === "auto" && imageWidth > imageHeight);
+
+                if (orientation !== "portrait" && isLandscape) {
+                    [pageWidth, pageHeight] = [pageHeight, pageWidth];
+                }
+
+                if (orientation === "portrait") {
+                    pageWidth = Math.min(pageWidth, pageHeight);
+                    pageHeight = Math.max(pageWidth, pageHeight);
+                }
+
+                if (orientation === "landscape") {
+                    pageWidth = Math.max(pageWidth, pageHeight);
+                    pageHeight = Math.min(pageWidth, pageHeight);
+                }
+            }
+
+            const page = pdfDoc.addPage([pageWidth, pageHeight]);
+
+            const availableWidth = Math.max(1, pageWidth - margin * 2);
+            const availableHeight = Math.max(1, pageHeight - margin * 2);
+
+            const scale = Math.min(
+                availableWidth / imageWidth,
+                availableHeight / imageHeight
+            );
+
+            const drawWidth = imageWidth * scale;
+            const drawHeight = imageHeight * scale;
+
+            page.drawImage(embeddedImage, {
+                x: (pageWidth - drawWidth) / 2,
+                y: (pageHeight - drawHeight) / 2,
+                width: drawWidth,
+                height: drawHeight
+            });
+        }
+
+        const pdfBytes = await pdfDoc.save();
+        const blob = new Blob([pdfBytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "toolsy-images.pdf";
+        link.click();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        statusBox.textContent =
+            `PDF created successfully! ${images.length} image(s) added.`;
+
+    } catch (error) {
+        console.error(error);
+        statusBox.textContent =
+            "PDF creation failed. Please check your images and try again.";
+    } finally {
+        convertBtn.disabled = images.length === 0;
+    }
+});
+
+window.addEventListener("beforeunload", () => {
+    images.forEach(item => URL.revokeObjectURL(item.url));
+});
+</script>
+
+</body>
+</html>

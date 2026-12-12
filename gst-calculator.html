@@ -1,0 +1,627 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GST Calculator | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .logo span {
+            color: #10B981;
+        }
+
+        .navbar nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .navbar nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .navbar nav a:hover {
+            color: #10B981;
+        }
+
+        #theme-toggle {
+            background: #10B981;
+            color: white;
+            border: none;
+            padding: 10px 17px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* HEADER */
+
+        .page-header {
+            text-align: center;
+            padding: 55px 20px 25px;
+        }
+
+        .page-header h1 {
+            font-size: clamp(30px, 5vw, 42px);
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: var(--muted);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #10B981;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* MAIN */
+
+        .calculator {
+            max-width: 1050px;
+            margin: 15px auto 70px;
+            padding: 0 20px;
+        }
+
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+        }
+
+        .panel h2 {
+            font-size: 21px;
+            margin: 0 0 25px;
+        }
+
+        .form-group {
+            margin-bottom: 23px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            border-radius: 9px;
+            overflow: hidden;
+        }
+
+        .input-wrapper span {
+            padding: 12px 14px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #10B981;
+        }
+
+        select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--bg);
+            color: var(--text);
+            outline: none;
+        }
+
+        .radio-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .radio-option input {
+            accent-color: #10B981;
+        }
+
+        .radio-option:has(input:checked) {
+            border-color: #10B981;
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 14px;
+            background: #10B981;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .calculate-btn:hover {
+            background: #059669;
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        /* RESULTS */
+
+        .total-result {
+            padding: 22px;
+            text-align: center;
+            background: rgba(16, 185, 129, 0.10);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .total-result p {
+            color: var(--muted);
+            margin: 0 0 10px;
+            font-size: 14px;
+        }
+
+        .total-result h2 {
+            color: #10B981;
+            font-size: clamp(28px, 4vw, 36px);
+            margin: 0;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .result-row span:first-child {
+            color: var(--muted);
+        }
+
+        .result-row strong {
+            text-align: right;
+        }
+
+        .tax-heading {
+            margin-top: 25px;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .tax-note {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 18px;
+        }
+
+        .error {
+            color: #EF4444;
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        @media (max-width: 750px) {
+            .calculator-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 22px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .navbar .container {
+                padding: 0 12px;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+
+            .navbar nav {
+                gap: 10px;
+            }
+
+            .navbar nav a {
+                font-size: 12px;
+            }
+
+            #theme-toggle {
+                padding: 9px 10px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <header class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">Toolsy<span>.</span></a>
+
+            <nav>
+                <a href="finance.html">Finance Tools</a>
+                <a href="index.html">Home</a>
+                <button id="theme-toggle" type="button">Switch Theme</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HEADER -->
+
+    <section class="page-header">
+        <h1>GST Calculator</h1>
+        <p>Calculate GST amounts, tax breakdowns and final prices.</p>
+        <a href="finance.html" class="back-link">← Back to Finance Tools</a>
+    </section>
+
+    <!-- CALCULATOR -->
+
+    <main class="calculator">
+
+        <div class="calculator-grid">
+
+            <!-- INPUT PANEL -->
+
+            <section class="panel">
+
+                <h2>GST Details</h2>
+
+                <div class="form-group">
+                    <label>Calculation Type</label>
+
+                    <div class="radio-options">
+
+                        <label class="radio-option">
+                            <input type="radio" name="gst-type" value="exclusive" checked>
+                            GST Exclusive
+                        </label>
+
+                        <label class="radio-option">
+                            <input type="radio" name="gst-type" value="inclusive">
+                            GST Inclusive
+                        </label>
+
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="amount">Amount (₹)</label>
+
+                    <div class="input-wrapper">
+                        <span>₹</span>
+                        <input
+                            type="number"
+                            id="amount"
+                            min="0"
+                            step="any"
+                            value="10000"
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="gst-rate">GST Rate</label>
+
+                    <select id="gst-rate">
+                        <option value="0">0%</option>
+                        <option value="5">5%</option>
+                        <option value="12">12%</option>
+                        <option value="18" selected>18%</option>
+                        <option value="28">28%</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="tax-type">Tax Type</label>
+
+                    <select id="tax-type">
+                        <option value="intra">CGST + SGST (Intra-state)</option>
+                        <option value="inter">IGST (Inter-state)</option>
+                    </select>
+                </div>
+
+                <button class="calculate-btn" id="calculate-btn">
+                    Calculate GST
+                </button>
+
+                <button class="reset-btn" id="reset-btn">
+                    Reset
+                </button>
+
+                <p class="error" id="error-message"></p>
+
+            </section>
+
+            <!-- RESULT PANEL -->
+
+            <section class="panel">
+
+                <h2>GST Summary</h2>
+
+                <div class="total-result">
+                    <p>Final Amount</p>
+                    <h2 id="final-amount">₹11,800</h2>
+                </div>
+
+                <div class="result-row">
+                    <span>Original Amount (Taxable Value)</span>
+                    <strong id="base-amount">₹10,000</strong>
+                </div>
+
+                <div class="result-row">
+                    <span>GST Rate</span>
+                    <strong id="result-rate">18%</strong>
+                </div>
+
+                <div class="result-row">
+                    <span>Total GST</span>
+                    <strong id="total-gst">₹1,800</strong>
+                </div>
+
+                <h3 class="tax-heading">Tax Breakdown</h3>
+
+                <div class="result-row" id="cgst-row">
+                    <span>CGST</span>
+                    <strong id="cgst-amount">₹900</strong>
+                </div>
+
+                <div class="result-row" id="sgst-row">
+                    <span>SGST</span>
+                    <strong id="sgst-amount">₹900</strong>
+                </div>
+
+                <div class="result-row" id="igst-row" hidden>
+                    <span>IGST</span>
+                    <strong id="igst-amount">₹1,800</strong>
+                </div>
+
+                <p class="tax-note">
+                    Note: This calculator provides an estimate. Confirm the applicable GST rate and tax treatment for your transaction.
+                </p>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script src="js/theme.js"></script>
+
+    <script>
+
+        const amountInput = document.getElementById("amount");
+        const gstRateInput = document.getElementById("gst-rate");
+        const taxTypeInput = document.getElementById("tax-type");
+        const errorMessage = document.getElementById("error-message");
+
+        function formatCurrency(value) {
+
+            return new Intl.NumberFormat("en-IN", {
+                style: "currency",
+                currency: "INR",
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value);
+
+        }
+
+        function calculateGST() {
+
+            const amount = Number(amountInput.value);
+            const rate = Number(gstRateInput.value);
+
+            const gstType = document.querySelector(
+                'input[name="gst-type"]:checked'
+            ).value;
+
+            const taxType = taxTypeInput.value;
+
+            errorMessage.style.display = "none";
+
+            if (
+                amountInput.value.trim() === "" ||
+                !Number.isFinite(amount) ||
+                amount <= 0
+            ) {
+
+                errorMessage.textContent =
+                    "Please enter a valid amount greater than zero.";
+
+                errorMessage.style.display = "block";
+                return;
+
+            }
+
+            let baseAmount;
+            let totalGST;
+            let finalAmount;
+
+            if (gstType === "exclusive") {
+
+                baseAmount = amount;
+                totalGST = baseAmount * rate / 100;
+                finalAmount = baseAmount + totalGST;
+
+            } else {
+
+                finalAmount = amount;
+                baseAmount = amount / (1 + rate / 100);
+                totalGST = finalAmount - baseAmount;
+
+            }
+
+            const halfGST = totalGST / 2;
+
+            document.getElementById("final-amount").textContent =
+                formatCurrency(finalAmount);
+
+            document.getElementById("base-amount").textContent =
+                formatCurrency(baseAmount);
+
+            document.getElementById("result-rate").textContent =
+                rate + "%";
+
+            document.getElementById("total-gst").textContent =
+                formatCurrency(totalGST);
+
+            if (taxType === "intra") {
+
+                document.getElementById("cgst-row").hidden = false;
+                document.getElementById("sgst-row").hidden = false;
+                document.getElementById("igst-row").hidden = true;
+
+                document.getElementById("cgst-amount").textContent =
+                    formatCurrency(halfGST);
+
+                document.getElementById("sgst-amount").textContent =
+                    formatCurrency(halfGST);
+
+            } else {
+
+                document.getElementById("cgst-row").hidden = true;
+                document.getElementById("sgst-row").hidden = true;
+                document.getElementById("igst-row").hidden = false;
+
+                document.getElementById("igst-amount").textContent =
+                    formatCurrency(totalGST);
+
+            }
+
+        }
+
+        document.getElementById("calculate-btn").addEventListener(
+            "click",
+            calculateGST
+        );
+
+        document.getElementById("reset-btn").addEventListener("click", () => {
+
+            amountInput.value = 10000;
+            gstRateInput.value = "18";
+            taxTypeInput.value = "intra";
+
+            document.querySelector(
+                'input[name="gst-type"][value="exclusive"]'
+            ).checked = true;
+
+            errorMessage.style.display = "none";
+
+            calculateGST();
+
+        });
+
+        document.querySelectorAll('input[name="gst-type"]').forEach(input => {
+
+            input.addEventListener("change", calculateGST);
+
+        });
+
+        document.getElementById("theme-toggle").addEventListener("click", () => {
+
+            ThemeController.toggle();
+
+        });
+
+        calculateGST();
+
+    </script>
+
+</body>
+</html>

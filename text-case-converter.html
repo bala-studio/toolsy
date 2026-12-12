@@ -1,0 +1,522 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text Case Converter | Toolsy</title>
+
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/homepage.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-primary, Inter, Arial, sans-serif);
+    }
+
+    .navbar {
+      width: 100%;
+      padding: 0 20px;
+    }
+
+    .navbar .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 72px;
+    }
+
+    .navbar .logo {
+      font-size: 26px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .navbar nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-left: auto;
+    }
+
+    .tool-container {
+      max-width: 1000px;
+      margin: 45px auto;
+      padding: 0 20px;
+    }
+
+    .page-heading {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .page-heading h1 {
+      color: var(--text, var(--dark-text));
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .page-heading p {
+      color: var(--muted, var(--dark-muted));
+      line-height: 1.6;
+    }
+
+    .editor-card,
+    .output-card {
+      background: var(--card, var(--dark-card));
+      color: var(--text, var(--dark-text));
+      border: 1px solid var(--border, var(--dark-border));
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .section-label {
+      display: block;
+      color: var(--text, var(--dark-text));
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .editor-card textarea,
+    .output-card textarea {
+      display: block;
+      width: 100%;
+      min-height: 190px;
+      resize: vertical;
+      padding: 15px;
+      border: 1px solid var(--border, var(--dark-border));
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.6;
+      background: var(--surface, var(--dark-surface));
+      color: var(--text, var(--dark-text));
+      outline: none;
+      opacity: 1;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .editor-card textarea::placeholder,
+    .output-card textarea::placeholder {
+      color: var(--muted, var(--dark-muted));
+      opacity: 1;
+    }
+
+    .editor-card textarea:focus,
+    .output-card textarea:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.12);
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .action-btn {
+      border: 1px solid var(--color-primary);
+      background: var(--color-primary);
+      color: #ffffff;
+      padding: 12px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+
+    .secondary-btn {
+      background: transparent;
+      color: var(--color-primary);
+      border: 1px solid var(--color-primary);
+    }
+
+    .secondary-btn:hover {
+      background: var(--color-primary);
+      color: #ffffff;
+    }
+
+    .stats {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      color: var(--muted, var(--dark-muted));
+      font-size: 14px;
+    }
+
+    .stats span {
+      color: var(--muted, var(--dark-muted));
+    }
+
+    .stats strong {
+      color: var(--text, var(--dark-text));
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .output-header h2 {
+      color: var(--text, var(--dark-text));
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .output-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 650px) {
+      .navbar .container {
+        flex-wrap: wrap;
+        padding: 12px 0;
+      }
+
+      .navbar nav {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .button-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .editor-card,
+      .output-card {
+        padding: 16px;
+      }
+
+      .output-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .button-grid,
+      .output-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="navbar">
+    <div class="container">
+
+      <a href="index.html" class="logo">Toolsy<span>.</span></a>
+
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="text-writing.html">Text & Writing Tools</a>
+        <button class="btn" id="theme-toggle" type="button">
+          Switch Theme
+        </button>
+      </nav>
+
+    </div>
+  </header>
+
+  <main class="tool-container">
+
+    <div class="page-heading">
+      <h1>Text Case Converter</h1>
+      <p>Convert your text into different letter cases instantly.</p>
+    </div>
+
+    <section class="editor-card">
+
+      <label class="section-label" for="input-text">
+        Enter Your Text
+      </label>
+
+      <textarea
+        id="input-text"
+        placeholder="Type or paste your text here..."
+      ></textarea>
+
+      <div class="button-grid">
+
+        <button class="action-btn" data-case="upper" type="button">
+          UPPERCASE
+        </button>
+
+        <button class="action-btn" data-case="lower" type="button">
+          lowercase
+        </button>
+
+        <button class="action-btn" data-case="title" type="button">
+          Title Case
+        </button>
+
+        <button class="action-btn" data-case="sentence" type="button">
+          Sentence case
+        </button>
+
+        <button class="action-btn" data-case="capitalize" type="button">
+          Capitalize Words
+        </button>
+
+        <button class="action-btn" data-case="toggle" type="button">
+          tOGGLE cASE
+        </button>
+
+      </div>
+
+      <div class="stats">
+        <span>Words: <strong id="word-count">0</strong></span>
+        <span>Characters: <strong id="char-count">0</strong></span>
+      </div>
+
+    </section>
+
+    <section class="output-card">
+
+      <div class="output-header">
+        <h2>Converted Text</h2>
+
+        <button
+          class="action-btn secondary-btn"
+          id="copy-btn"
+          type="button"
+        >
+          Copy Output
+        </button>
+      </div>
+
+      <textarea
+        id="output-text"
+        class="output-area"
+        placeholder="Your converted text will appear here..."
+        readonly
+      ></textarea>
+
+      <div class="output-actions">
+
+        <button
+          class="action-btn secondary-btn"
+          id="clear-btn"
+          type="button"
+        >
+          Clear All
+        </button>
+
+        <button
+          class="action-btn secondary-btn"
+          id="copy-input-btn"
+          type="button"
+        >
+          Copy Input
+        </button>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="js/theme.js"></script>
+
+  <script>
+    const inputText = document.getElementById("input-text");
+    const outputText = document.getElementById("output-text");
+
+    const wordCount = document.getElementById("word-count");
+    const charCount = document.getElementById("char-count");
+
+    // Update Statistics
+
+    function updateStats() {
+      const text = inputText.value;
+
+      const words = text.trim()
+        ? text.trim().split(/\s+/).length
+        : 0;
+
+      wordCount.textContent = words;
+      charCount.textContent = text.length;
+    }
+
+    // Title Case
+
+    function titleCase(text) {
+      return text.toLowerCase().replace(
+        /\b([a-z])/g,
+        char => char.toUpperCase()
+      );
+    }
+
+    // Sentence Case
+
+    function sentenceCase(text) {
+      return text.toLowerCase().replace(
+        /(^\s*[a-z]|[.!?]\s+[a-z])/g,
+        char => char.toUpperCase()
+      );
+    }
+
+    // Capitalize Words
+
+    function capitalizeWords(text) {
+      return text.replace(
+        /\b([a-z])/gi,
+        char => char.toUpperCase()
+      );
+    }
+
+    // Toggle Case - Fixed
+
+    function toggleCase(text) {
+      return text.replace(/[a-zA-Z]/g, char => {
+        return char === char.toUpperCase()
+          ? char.toLowerCase()
+          : char.toUpperCase();
+      });
+    }
+
+    // Input Event
+
+    inputText.addEventListener("input", updateStats);
+
+    // Conversion Buttons
+
+    document.querySelectorAll("[data-case]").forEach(button => {
+
+      button.addEventListener("click", () => {
+
+        const text = inputText.value;
+
+        if (!text.trim()) {
+          alert("Please enter some text first.");
+          return;
+        }
+
+        let result = text;
+
+        switch (button.dataset.case) {
+
+          case "upper":
+            result = text.toUpperCase();
+            break;
+
+          case "lower":
+            result = text.toLowerCase();
+            break;
+
+          case "title":
+            result = titleCase(text);
+            break;
+
+          case "sentence":
+            result = sentenceCase(text);
+            break;
+
+          case "capitalize":
+            result = capitalizeWords(text);
+            break;
+
+          case "toggle":
+            result = toggleCase(text);
+            break;
+
+        }
+
+        outputText.value = result;
+
+      });
+
+    });
+
+    // Copy Function
+
+    async function copyText(text, message) {
+
+      if (!text) {
+        alert("There is no text to copy.");
+        return;
+      }
+
+      try {
+
+        await navigator.clipboard.writeText(text);
+        alert(message);
+
+      } catch (error) {
+
+        const temporary = document.createElement("textarea");
+        temporary.value = text;
+
+        document.body.appendChild(temporary);
+        temporary.select();
+
+        document.execCommand("copy");
+        temporary.remove();
+
+        alert(message);
+
+      }
+
+    }
+
+    // Copy Output
+
+    document.getElementById("copy-btn").addEventListener("click", () => {
+      copyText(outputText.value, "Output copied successfully!");
+    });
+
+    // Copy Input
+
+    document.getElementById("copy-input-btn").addEventListener("click", () => {
+      copyText(inputText.value, "Input copied successfully!");
+    });
+
+    // Clear All
+
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      inputText.value = "";
+      outputText.value = "";
+      updateStats();
+    });
+
+    // Theme Toggle
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      ThemeController.toggle();
+    });
+
+    updateStats();
+  </script>
+
+</body>
+</html>

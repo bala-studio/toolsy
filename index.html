@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Toolsy - 50 powerful productivity tools in one simple platform.">
+    <title>Toolsy | Make Work Feel Easy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/homepage.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <header class="container">
+        <nav class="navbar">
+            <a href="index.html" class="logo">Toolsy<span>.</span></a>
+
+            <div class="nav-links">
+                <a href="#categories">Categories</a>
+                <a href="#popular">Popular Tools</a>
+                <a href="#all-tools">All Tools</a>
+            </div>
+
+            <div class="nav-actions">
+                <button class="btn" id="theme-toggle" type="button">
+                    Switch Theme
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- Hero Section -->
+        <section class="hero container">
+
+            <div class="hero-badge">
+                ✦ Your Everyday Productivity Platform
+            </div>
+
+            <h2>
+                Everything You Need.<br>
+                <span>One Simple Workspace.</span>
+            </h2>
+
+            <p>
+                Work smarter with powerful tools designed for developers,
+                analysts, professionals and everyday users.
+            </p>
+
+            <!-- Search -->
+            <div class="search-box">
+                <input
+                    type="search"
+                    id="tool-search"
+                    placeholder="Search your tools..."
+                    aria-label="Search tools"
+                >
+                <button class="btn" id="search-button" type="button">
+                    Search
+                </button>
+            </div>
+
+            <div id="search-results"></div>
+
+            <!-- Statistics -->
+            <div class="stats">
+
+                <div class="stat-item">
+                    <h3>50+</h3>
+                    <p>Powerful Tools</p>
+                </div>
+
+                <div class="stat-item">
+                    <h3>10</h3>
+                    <p>Categories</p>
+                </div>
+
+                <div class="stat-item">
+                    <h3>Free</h3>
+                    <p>To Get Started</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Categories -->
+        <section class="home-section container" id="categories">
+
+            <div class="section-heading">
+                <h2>Explore Categories</h2>
+                <a href="#all-tools">View all →</a>
+            </div>
+
+            <div class="category-grid">
+
+                <a href="developer.html" class="category-card">
+                    <div class="category-icon">💻</div>
+                    <h3>Developer Tools</h3>
+                    <p>8 Tools</p>
+                </a>
+
+                <a href="data-analytics.html" class="category-card">
+                    <div class="category-icon">📊</div>
+                    <h3>Data Analytics</h3>
+                    <p>7 Tools</p>
+                </a>
+
+                <a href="excel-office.html" class="category-card">
+                    <div class="category-icon">📁</div>
+                    <h3>Excel & Office</h3>
+                    <p>6 Tools</p>
+                </a>
+
+                <a href="pdf-documents.html" class="category-card">
+                    <div class="category-icon">📄</div>
+                    <h3>PDF & Documents</h3>
+                    <p>5 Tools</p>
+                </a>
+
+                <a href="image-tools.html" class="category-card">
+                    <div class="category-icon">🖼️</div>
+                    <h3>Image Tools</h3>
+                    <p>4 Tools</p>
+                </a>
+
+                <a href="hr-management.html" class="category-card">
+                    <div class="category-icon">👥</div>
+                    <h3>HR & Management</h3>
+                    <p>5 Tools</p>
+                </a>
+
+                <a href="finance.html" class="category-card">
+                    <div class="category-icon">💰</div>
+                    <h3>Finance Tools</h3>
+                    <p>5 Tools</p>
+                </a>
+
+                <a href="project-management.html" class="category-card">
+                    <div class="category-icon">📋</div>
+                    <h3>Project Management</h3>
+                    <p>4 Tools</p>
+                </a>
+
+                <a href="text-writing.html" class="category-card">
+                    <div class="category-icon">✍️</div>
+                    <h3>Text & Writing</h3>
+                    <p>3 Tools</p>
+                </a>
+
+                <a href="utilities.html" class="category-card">
+                    <div class="category-icon">⚡</div>
+                    <h3>General Utilities</h3>
+                    <p>3 Tools</p>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- Popular Tools -->
+        <section class="home-section container" id="popular">
+
+            <div class="section-heading">
+                <h2>Popular Tools</h2>
+                <a href="#all-tools">Explore tools →</a>
+            </div>
+
+            <div class="tool-grid">
+
+                <article class="tool-card">
+                    <div class="tool-icon">{ }</div>
+                    <h3>JSON Formatter</h3>
+                    <p>Format and organize JSON data easily.</p>
+                </article>
+
+                <article class="tool-card">
+                    <div class="tool-icon">📊</div>
+                    <h3>CSV Cleaner</h3>
+                    <p>Clean and organize your CSV datasets.</p>
+                </article>
+
+                <article class="tool-card">
+                    <div class="tool-icon">🔍</div>
+                    <h3>Duplicate Finder</h3>
+                    <p>Find duplicate values in your data.</p>
+                </article>
+
+                <article class="tool-card">
+                    <div class="tool-icon">📝</div>
+                    <h3>Word Counter</h3>
+                    <p>Count words, characters and sentences.</p>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- All Tools -->
+        <section class="home-section container" id="all-tools">
+
+            <div class="section-heading">
+                <h2>All Tools</h2>
+                <span>50 Tools</span>
+            </div>
+
+            <p style="color: var(--muted);">
+                Select a category above or search for a tool.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <a href="index.html" class="logo">Toolsy<span>.</span></a>
+            <p>Make Work Feel Easy.</p>
+            <p>© 2026 Toolsy. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Files -->
+    <script src="js/tools-data.js"></script>
+    <script src="js/tools-search.js"></script>
+    <script src="js/theme.js"></script>
+
+    <script>
+
+        // Theme Toggle
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            ThemeController.toggle();
+        });
+
+        // Search Elements
+        const searchInput = document.getElementById('tool-search');
+        const searchButton = document.getElementById('search-button');
+        const searchResults = document.getElementById('search-results');
+
+        let activeCategory = "all";
+
+        // Perform Search
+        function performSearch() {
+
+            const query = searchInput.value;
+            const results = ToolSearch.search(query, activeCategory);
+
+            if (results.length === 0) {
+                searchResults.innerHTML = '<p>No tools found.</p>';
+                return;
+            }
+
+            searchResults.innerHTML = results.map(tool => `
+                <div class="tool-card">
+                    <h3>${tool.name}</h3>
+                    <p>${tool.description}</p>
+                </div>
+            `).join('');
+
+        }
+
+        // Search Button
+        searchButton.addEventListener('click', performSearch);
+
+        // Live Search
+        searchInput.addEventListener('input', performSearch);
+
+    </script>
+
+</body>
+</html>

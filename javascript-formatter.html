@@ -1,0 +1,679 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Format JavaScript code online with Toolsy JavaScript Formatter.">
+    <title>JavaScript Formatter | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg, #111827);
+            color: var(--text, #ffffff);
+            font-family: Arial, sans-serif;
+        }
+
+        /* Navbar */
+
+        .navbar {
+            width: 100%;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border, #374151);
+        }
+
+        .brand {
+            color: #10b981;
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-links a {
+            color: #10b981;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        .nav-links a:hover {
+            color: #059669;
+        }
+
+        .theme-btn {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #10b981;
+            color: #ffffff;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .theme-btn:hover {
+            background: #059669;
+        }
+
+        /* Main Container */
+
+        .formatter-container {
+            max-width: 1100px;
+            margin: 85px auto 40px;
+            padding: 0 20px;
+        }
+
+        /* Header */
+
+        .formatter-header {
+            text-align: center;
+            margin-bottom: 38px;
+        }
+
+        .formatter-header h1 {
+            font-size: 34px;
+            margin: 0 0 10px;
+            color: var(--text, #ffffff);
+        }
+
+        .formatter-header p {
+            font-size: 16px;
+            margin: 0;
+            color: var(--text, #ffffff);
+        }
+
+        /* Editor Grid */
+
+        .editor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .editor-box {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-width: 0;
+        }
+
+        .editor-box label {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text, #ffffff);
+        }
+
+        .editor-box textarea {
+            width: 100%;
+            height: 350px;
+            min-height: 350px;
+            padding: 16px;
+            border: 1px solid var(--border, #374151);
+            border-radius: 10px;
+            background: var(--card, #1f2937);
+            color: var(--text, #ffffff);
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+        }
+
+        .editor-box textarea:focus {
+            border-color: #10b981;
+        }
+
+        .editor-box textarea::placeholder {
+            color: #8792a5;
+        }
+
+        /* Action Buttons */
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 7px;
+            background: #10b981;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .action-btn:hover {
+            opacity: 0.85;
+        }
+
+        .action-btn.secondary {
+            background: #4b5563;
+        }
+
+        /* Message */
+
+        .message {
+            min-height: 22px;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 700px) {
+
+            .navbar {
+                padding: 15px 4%;
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .nav-links {
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+
+            .nav-links a {
+                font-size: 14px;
+            }
+
+            .theme-btn {
+                padding: 9px 13px;
+            }
+
+            .formatter-container {
+                margin-top: 55px;
+            }
+
+            .formatter-header h1 {
+                font-size: 28px;
+            }
+
+            .editor-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .editor-box textarea {
+                height: 300px;
+                min-height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+
+    <header class="navbar">
+
+        <a href="index.html" class="brand">
+            Toolsy.
+        </a>
+
+        <nav class="nav-links">
+
+            <a href="developer.html">
+                Developer Tools
+            </a>
+
+            <a href="index.html">
+                Home
+            </a>
+
+            <button
+                class="theme-btn"
+                id="theme-toggle"
+                type="button"
+            >
+                Switch Theme
+            </button>
+
+        </nav>
+
+    </header>
+
+    <!-- Main Content -->
+
+    <main class="formatter-container">
+
+        <div class="formatter-header">
+
+            <h1>JavaScript Formatter</h1>
+
+            <p>
+                Format and indent JavaScript code for better readability.
+            </p>
+
+        </div>
+
+        <!-- Editors -->
+
+        <div class="editor-grid">
+
+            <div class="editor-box">
+
+                <label for="js-input">
+                    Input JavaScript
+                </label>
+
+                <textarea
+                    id="js-input"
+                    placeholder="Paste your JavaScript code here..."
+                ></textarea>
+
+            </div>
+
+            <div class="editor-box">
+
+                <label for="js-output">
+                    Formatted JavaScript
+                </label>
+
+                <textarea
+                    id="js-output"
+                    placeholder="Formatted code will appear here..."
+                    readonly
+                ></textarea>
+
+            </div>
+
+        </div>
+
+        <!-- Action Buttons -->
+
+        <div class="actions">
+
+            <button
+                class="action-btn"
+                id="format-btn"
+                type="button"
+            >
+                Format JavaScript
+            </button>
+
+            <button
+                class="action-btn secondary"
+                id="copy-btn"
+                type="button"
+            >
+                Copy Output
+            </button>
+
+            <button
+                class="action-btn secondary"
+                id="clear-btn"
+                type="button"
+            >
+                Clear
+            </button>
+
+        </div>
+
+        <p
+            class="message"
+            id="message"
+            aria-live="polite"
+        ></p>
+
+    </main>
+
+    <!-- Theme Script -->
+
+    <script src="js/theme.js"></script>
+
+    <!-- JavaScript Formatter -->
+
+    <script>
+
+        const input = document.getElementById("js-input");
+        const output = document.getElementById("js-output");
+        const message = document.getElementById("message");
+
+        function formatJavaScript(code) {
+
+            if (!code.trim()) {
+                throw new Error("Please enter JavaScript code.");
+            }
+
+            let result = "";
+            let indent = 0;
+            let quote = null;
+            let template = false;
+            let lineComment = false;
+            let blockComment = false;
+            let parenDepth = 0;
+            let bracketDepth = 0;
+
+            const lines = [];
+            let current = "";
+
+            function addIndent() {
+                return "    ".repeat(indent);
+            }
+
+            function flush() {
+
+                const value = current.trim();
+
+                if (value) {
+                    lines.push(addIndent() + value);
+                }
+
+                current = "";
+            }
+
+            function previousNonSpace() {
+                return current.trimEnd().slice(-1);
+            }
+
+            for (let i = 0; i < code.length; i++) {
+
+                const char = code[i];
+                const next = code[i + 1];
+
+                if (lineComment) {
+
+                    current += char;
+
+                    if (char === "\n") {
+                        flush();
+                        lineComment = false;
+                    }
+
+                    continue;
+                }
+
+                if (blockComment) {
+
+                    current += char;
+
+                    if (char === "*" && next === "/") {
+
+                        current += "/";
+                        i++;
+                        blockComment = false;
+
+                        flush();
+                    }
+
+                    continue;
+                }
+
+                if (quote) {
+
+                    current += char;
+
+                    if (char === "\\" && next) {
+
+                        current += next;
+                        i++;
+
+                        continue;
+                    }
+
+                    if (char === quote) {
+                        quote = null;
+                    }
+
+                    continue;
+                }
+
+                if (template) {
+
+                    current += char;
+
+                    if (char === "\\" && next) {
+
+                        current += next;
+                        i++;
+
+                        continue;
+                    }
+
+                    if (char === "`") {
+                        template = false;
+                    }
+
+                    continue;
+                }
+
+                if (char === "/" && next === "/") {
+
+                    current += "//";
+                    i++;
+
+                    lineComment = true;
+
+                    continue;
+                }
+
+                if (char === "/" && next === "*") {
+
+                    current += "/*";
+                    i++;
+
+                    blockComment = true;
+
+                    continue;
+                }
+
+                if (char === '"' || char === "'") {
+
+                    quote = char;
+                    current += char;
+
+                    continue;
+                }
+
+                if (char === "`") {
+
+                    template = true;
+                    current += char;
+
+                    continue;
+                }
+
+                if (char === "(") parenDepth++;
+                if (char === ")") parenDepth--;
+
+                if (char === "[") bracketDepth++;
+                if (char === "]") bracketDepth--;
+
+                if (char === "{") {
+
+                    current = current.trimEnd() + " {";
+
+                    flush();
+
+                    indent++;
+
+                    continue;
+                }
+
+                if (char === "}") {
+
+                    flush();
+
+                    indent = Math.max(0, indent - 1);
+
+                    current = "}";
+
+                    if (
+                        next !== ";" &&
+                        next !== "," &&
+                        next !== ")" &&
+                        next !== "]" &&
+                        next !== "."
+                    ) {
+                        flush();
+                    }
+
+                    continue;
+                }
+
+                if (char === ";") {
+
+                    current += ";";
+
+                    if (parenDepth === 0) {
+                        flush();
+                    }
+
+                    continue;
+                }
+
+                if (char === "\n" || char === "\r") {
+
+                    if (parenDepth === 0 && bracketDepth === 0) {
+                        flush();
+                    } else {
+                        current += " ";
+                    }
+
+                    continue;
+                }
+
+                if (char === ",") {
+
+                    current += ", ";
+
+                    if (parenDepth === 0 && bracketDepth === 0) {
+                        flush();
+                    }
+
+                    continue;
+                }
+
+                if (/\s/.test(char)) {
+
+                    if (current && !current.endsWith(" ")) {
+                        current += " ";
+                    }
+
+                    continue;
+                }
+
+                current += char;
+            }
+
+            flush();
+
+            if (
+                quote ||
+                template ||
+                blockComment ||
+                indent !== 0 ||
+                parenDepth !== 0 ||
+                bracketDepth !== 0
+            ) {
+                throw new Error(
+                    "Code appears incomplete. Check brackets, strings and comments."
+                );
+            }
+
+            result = lines.join("\n");
+
+            return result.trim();
+        }
+
+        // Format JavaScript
+
+        document.getElementById("format-btn").addEventListener("click", () => {
+
+            try {
+
+                output.value = formatJavaScript(input.value);
+
+                message.textContent = "JavaScript formatting completed.";
+                message.style.color = "#10b981";
+
+            } catch (error) {
+
+                output.value = "";
+
+                message.textContent = error.message;
+                message.style.color = "#ef4444";
+
+            }
+
+        });
+
+        // Copy Output
+
+        document.getElementById("copy-btn").addEventListener("click", async () => {
+
+            if (!output.value) {
+
+                message.textContent = "There is no output to copy.";
+                message.style.color = "#ef4444";
+
+                return;
+            }
+
+            try {
+
+                await navigator.clipboard.writeText(output.value);
+
+                message.textContent = "Output copied successfully.";
+                message.style.color = "#10b981";
+
+            } catch (error) {
+
+                message.textContent = "Copy failed. Please copy manually.";
+                message.style.color = "#ef4444";
+
+            }
+
+        });
+
+        // Clear
+
+        document.getElementById("clear-btn").addEventListener("click", () => {
+
+            input.value = "";
+            output.value = "";
+
+            message.textContent = "Cleared.";
+            message.style.color = "#10b981";
+
+        });
+
+        // Theme Toggle
+
+        document.getElementById("theme-toggle").addEventListener("click", () => {
+
+            if (
+                typeof ThemeController !== "undefined" &&
+                typeof ThemeController.toggle === "function"
+            ) {
+                ThemeController.toggle();
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

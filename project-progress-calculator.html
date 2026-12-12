@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Progress Calculator | Toolsy</title>
+<link rel="stylesheet" href="css/design-system.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+.container{width:min(1000px,92%);margin:auto}
+.navbar{padding:18px 0;border-bottom:1px solid var(--border)}
+.navbar .container{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{font-size:25px;font-weight:800;color:var(--text);text-decoration:none}
+.logo span{color:#10B981}
+nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+nav a{color:var(--text);text-decoration:none}
+button{cursor:pointer}
+#theme-toggle,.primary{background:#10B981;color:white;border:0;padding:11px 17px;border-radius:8px;font-weight:600}
+header.page-head{text-align:center;padding:42px 0 25px}
+.page-head h1{margin:0 0 10px;font-size:32px}
+.page-head p{color:var(--muted);margin:0}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:22px}
+h2{font-size:20px;margin:0 0 18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:7px}
+.field input,.field select{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+.field.full{grid-column:1/-1}
+.form-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.secondary{padding:11px 17px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text)}
+.message{color:#ef4444;font-size:13px;margin-top:12px}
+.results{display:none}
+.progress-main{text-align:center;padding:20px;border:1px solid var(--border);border-radius:12px;background:var(--bg);margin-bottom:16px}
+.progress-main small{color:var(--muted)}
+.progress-main strong{display:block;font-size:38px;color:#10B981;margin:8px 0}
+.progress-track{height:12px;background:var(--border);border-radius:20px;overflow:hidden;margin-top:12px}
+.progress-fill{height:100%;width:0;background:#10B981;border-radius:20px;transition:width .3s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:16px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:23px;margin-top:7px}
+.status{margin-top:15px;color:var(--muted);font-size:14px}
+@media(max-width:600px){.form-grid,.stats{grid-template-columns:1fr}.field.full{grid-column:auto}.navbar .container{flex-wrap:wrap}.page-head h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header class="navbar">
+<div class="container">
+<a href="index.html" class="logo">Toolsy<span>.</span></a>
+<nav>
+<a href="project-management.html">Project Management Tools</a>
+<a href="index.html">Home</a>
+<button id="theme-toggle" type="button">Switch Theme</button>
+</nav>
+</div>
+</header>
+
+<main class="container">
+<header class="page-head">
+<h1>Project Progress Calculator</h1>
+<p>Calculate project completion percentages and track progress.</p>
+</header>
+
+<section class="panel">
+<h2>Enter Project Details</h2>
+<form id="progress-form">
+<div class="form-grid">
+<div class="field">
+<label for="project-name">Project Name (Optional)</label>
+<input id="project-name" type="text" maxlength="100" placeholder="e.g. Website Development">
+</div>
+<div class="field">
+<label for="total-tasks">Total Tasks *</label>
+<input id="total-tasks" type="number" min="1" max="1000000" placeholder="e.g. 20" required>
+</div>
+<div class="field full">
+<label for="completed-tasks">Completed Tasks *</label>
+<input id="completed-tasks" type="number" min="0" max="1000000" placeholder="e.g. 12" required>
+</div>
+</div>
+<div class="form-actions">
+<button type="submit" class="primary">Calculate Progress</button>
+<button type="reset" class="secondary">Reset</button>
+</div>
+<div class="message" id="message" role="alert"></div>
+</form>
+</section>
+
+<section class="panel results" id="results">
+<h2 id="result-title">Project Progress Summary</h2>
+<div class="progress-main">
+<small>Overall Project Progress</small>
+<strong id="percentage">0%</strong>
+<div class="progress-track">
+<div class="progress-fill" id="progress-fill"></div>
+</div>
+<div class="status" id="status">Not Started</div>
+</div>
+<div class="stats">
+<div class="stat"><small>Total Tasks</small><strong id="total-result">0</strong></div>
+<div class="stat"><small>Completed Tasks</small><strong id="completed-result">0</strong></div>
+<div class="stat"><small>Pending Tasks</small><strong id="pending-result">0</strong></div>
+</div>
+</section>
+</main>
+
+<script src="js/theme.js"></script>
+<script>
+document.getElementById("theme-toggle").addEventListener("click",()=>ThemeController.toggle());
+
+const $=id=>document.getElementById(id);
+const form=$("progress-form");
+
+form.addEventListener("submit",event=>{
+ event.preventDefault();
+ $("message").textContent="";
+
+ const projectName=$("project-name").value.trim();
+ const total=Number($("total-tasks").value);
+ const completed=Number($("completed-tasks").value);
+
+ if(!Number.isInteger(total)||total<1||total>1000000){
+  $("results").style.display="none";
+  $("message").textContent="Please enter a valid total task count greater than 0.";
+  return;
+ }
+ if(!Number.isInteger(completed)||completed<0||completed>total){
+  $("results").style.display="none";
+  $("message").textContent="Completed tasks must be between 0 and the total number of tasks.";
+  return;
+ }
+
+ const pending=total-completed;
+ const percentage=(completed/total)*100;
+
+ let status="In Progress";
+ if(completed===0)status="Not Started";
+ else if(completed===total)status="Completed";
+ else if(percentage>=75)status="Almost Complete";
+ else if(percentage>=40)status="Good Progress";
+
+ $("result-title").textContent=projectName?projectName+" – Progress Summary":"Project Progress Summary";
+ $("percentage").textContent=percentage.toFixed(2).replace(/\.00$/,"")+"%";
+ $("progress-fill").style.width=percentage+"%";
+ $("status").textContent=status;
+ $("total-result").textContent=total;
+ $("completed-result").textContent=completed;
+ $("pending-result").textContent=pending;
+ $("results").style.display="block";
+});
+
+form.addEventListener("reset",()=>{
+ setTimeout(()=>{
+  $("results").style.display="none";
+  $("message").textContent="";
+ },0);
+});
+</script>
+</body>
+</html>

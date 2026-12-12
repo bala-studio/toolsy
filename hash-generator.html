@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Generate SHA-256, SHA-1, SHA-384 and SHA-512 hashes online.">
+    <title>Hash Generator | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+
+    <style>
+        /* Navbar */
+        .navbar .container {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: nowrap;
+            gap: 12px;
+            min-height: 72px;
+        }
+
+        .navbar .logo {
+            flex-shrink: 0;
+            text-decoration: none;
+        }
+
+        .navbar nav {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-left: auto;
+        }
+
+        .navbar nav a {
+            white-space: nowrap;
+        }
+
+        /* Main Container */
+        .generator-container {
+            max-width: 1100px;
+            margin: 85px auto 50px;
+            padding: 20px;
+        }
+
+        .generator-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .generator-header h1 {
+            margin-bottom: 10px;
+        }
+
+        /* Generator Box */
+        .generator-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+        }
+
+        .field-label {
+            display: block;
+            margin: 20px 0 12px;
+            font-weight: 600;
+        }
+
+        .field-label:first-child {
+            margin-top: 0;
+        }
+
+        .generator-box textarea {
+            display: block;
+            width: 100%;
+            height: 180px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--text);
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .generator-box textarea:focus {
+            border-color: var(--color-primary);
+        }
+
+        .generator-box textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Select */
+        .generator-box select {
+            display: block;
+            width: 100%;
+            max-width: 350px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .generator-box select:focus {
+            border-color: var(--color-primary);
+        }
+
+        /* Buttons */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .action-btn {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            background: #10b981;
+            color: white;
+            font-weight: 600;
+            font-family: inherit;
+            transition: 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: #059669;
+        }
+
+        .action-btn.secondary {
+            background: #4b5563;
+        }
+
+        .action-btn.secondary:hover {
+            background: #374151;
+        }
+
+        .message {
+            min-height: 22px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .security-note {
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .generator-container {
+                margin: 45px auto 30px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar .container {
+                gap: 6px;
+            }
+
+            .navbar nav {
+                gap: 7px;
+            }
+
+            .navbar nav a {
+                font-size: 12px;
+            }
+
+            .navbar nav .btn {
+                padding: 8px 9px;
+                font-size: 11px;
+            }
+
+            .generator-container {
+                padding: 15px;
+            }
+
+            .generator-box {
+                padding: 16px;
+            }
+
+            .generator-box textarea {
+                height: 160px;
+            }
+
+            .actions {
+                gap: 8px;
+            }
+
+            .action-btn {
+                padding: 10px 13px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="container">
+
+            <a href="index.html" class="logo">
+                Toolsy<span>.</span>
+            </a>
+
+            <nav>
+                <a href="developer.html">Developer Tools</a>
+                <a href="index.html">Home</a>
+
+                <button class="btn" id="theme-toggle" type="button">
+                    Switch Theme
+                </button>
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="generator-container">
+
+        <section class="generator-header">
+            <h1>Hash Generator</h1>
+            <p>Generate SHA hashes from your text securely using your browser.</p>
+        </section>
+
+        <section class="generator-box">
+
+            <!-- Input -->
+            <label class="field-label" for="input-text">
+                Enter Text
+            </label>
+
+            <textarea
+                id="input-text"
+                placeholder="Type or paste your text here..."
+                spellcheck="false"
+            ></textarea>
+
+            <!-- Algorithm -->
+            <label class="field-label" for="algorithm">
+                Select Hash Algorithm
+            </label>
+
+            <select id="algorithm">
+                <option value="SHA-256">SHA-256</option>
+                <option value="SHA-1">SHA-1</option>
+                <option value="SHA-384">SHA-384</option>
+                <option value="SHA-512">SHA-512</option>
+            </select>
+
+            <!-- Actions -->
+            <div class="actions">
+
+                <button class="action-btn" id="generate-btn" type="button">
+                    Generate Hash
+                </button>
+
+                <button class="action-btn secondary" id="clear-btn" type="button">
+                    Clear
+                </button>
+
+            </div>
+
+            <!-- Output -->
+            <label class="field-label" for="output-text">
+                Generated Hash
+            </label>
+
+            <textarea
+                id="output-text"
+                placeholder="Your hash will appear here..."
+                readonly
+                spellcheck="false"
+            ></textarea>
+
+            <div class="actions">
+
+                <button class="action-btn secondary" id="copy-btn" type="button">
+                    Copy Hash
+                </button>
+
+            </div>
+
+            <p class="message" id="message" role="status" aria-live="polite"></p>
+
+            <div class="security-note">
+                <strong>Privacy:</strong> Hash generation happens inside your browser.
+                Your input text is not sent to a server by this tool.
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Theme -->
+    <script src="js/theme.js"></script>
+
+    <!-- Hash Generator JavaScript -->
+    <script>
+        const input = document.getElementById("input-text");
+        const output = document.getElementById("output-text");
+        const algorithm = document.getElementById("algorithm");
+        const message = document.getElementById("message");
+
+        function showMessage(text, success = true) {
+            message.textContent = text;
+            message.style.color = success ? "#10b981" : "#ef4444";
+        }
+
+        // Generate Hash
+        document.getElementById("generate-btn").addEventListener("click", async () => {
+
+            const text = input.value;
+
+            if (!text) {
+                showMessage("Please enter some text first.", false);
+                return;
+            }
+
+            if (!window.crypto || !window.crypto.subtle) {
+                showMessage(
+                    "Web Crypto is unavailable. Open this page using localhost or HTTPS.",
+                    false
+                );
+                return;
+            }
+
+            try {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(text);
+
+                const hashBuffer = await crypto.subtle.digest(
+                    algorithm.value,
+                    data
+                );
+
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+
+                const hashHex = hashArray
+                    .map(byte => byte.toString(16).padStart(2, "0"))
+                    .join("");
+
+                output.value = hashHex;
+
+                showMessage(algorithm.value + " hash generated successfully.");
+
+            } catch (error) {
+                output.value = "";
+                showMessage("Unable to generate hash. Please try again.", false);
+            }
+
+        });
+
+        // Copy Hash
+        document.getElementById("copy-btn").addEventListener("click", async () => {
+
+            if (!output.value) {
+                showMessage("There is no hash to copy.", false);
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(output.value);
+                showMessage("Hash copied successfully.");
+
+            } catch (error) {
+                showMessage("Copy failed. Please copy manually.", false);
+            }
+
+        });
+
+        // Clear
+        document.getElementById("clear-btn").addEventListener("click", () => {
+
+            input.value = "";
+            output.value = "";
+            algorithm.value = "SHA-256";
+
+            showMessage("Cleared.");
+
+        });
+
+        // Theme
+        document.getElementById("theme-toggle").addEventListener("click", () => {
+            ThemeController.toggle();
+        });
+
+    </script>
+
+</body>
+</html>

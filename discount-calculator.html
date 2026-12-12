@@ -1,0 +1,459 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discount Calculator | Toolsy</title>
+    <link rel="stylesheet" href="css/design-system.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Inter, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .navbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .logo span { color: #10B981; }
+
+        .navbar nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .navbar nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .navbar nav a:hover { color: #10B981; }
+
+        #theme-toggle {
+            background: #10B981;
+            color: white;
+            border: none;
+            padding: 10px 17px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .page-header {
+            text-align: center;
+            padding: 55px 20px 25px;
+        }
+
+        .page-header h1 {
+            font-size: clamp(30px, 5vw, 42px);
+            margin-bottom: 10px;
+        }
+
+        .page-header p { color: var(--muted); }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #10B981;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .calculator {
+            max-width: 1050px;
+            margin: 15px auto 70px;
+            padding: 0 20px;
+        }
+
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+        }
+
+        .panel h2 {
+            font-size: 21px;
+            margin: 0 0 25px;
+        }
+
+        .form-group { margin-bottom: 23px; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            border-radius: 9px;
+            overflow: hidden;
+        }
+
+        .input-wrapper span {
+            padding: 12px 14px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        .input-wrapper:focus-within { border-color: #10B981; }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 14px;
+            background: #10B981;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .calculate-btn:hover { background: #059669; }
+
+        .reset-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .total-result {
+            padding: 22px;
+            text-align: center;
+            background: rgba(16, 185, 129, 0.10);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .total-result p {
+            color: var(--muted);
+            margin: 0 0 10px;
+            font-size: 14px;
+        }
+
+        .total-result h2 {
+            color: #10B981;
+            font-size: clamp(28px, 4vw, 36px);
+            margin: 0;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .result-row span:first-child { color: var(--muted); }
+        .result-row strong { text-align: right; }
+
+        .savings {
+            color: #10B981;
+            font-weight: 700;
+        }
+
+        .error {
+            color: #EF4444;
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .note {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 750px) {
+            .calculator-grid { grid-template-columns: 1fr; }
+            .panel { padding: 22px; }
+        }
+
+        @media (max-width: 500px) {
+            .navbar .container { padding: 0 12px; }
+            .logo { font-size: 22px; }
+            .navbar nav { gap: 10px; }
+            .navbar nav a { font-size: 12px; }
+            #theme-toggle { padding: 9px 10px; font-size: 11px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">Toolsy<span>.</span></a>
+            <nav>
+                <a href="finance.html">Finance Tools</a>
+                <a href="index.html">Home</a>
+                <button id="theme-toggle" type="button">Switch Theme</button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="page-header">
+        <h1>Discount Calculator</h1>
+        <p>Calculate discounts and find the final price instantly.</p>
+        <a href="finance.html" class="back-link">← Back to Finance Tools</a>
+    </section>
+
+    <main class="calculator">
+        <div class="calculator-grid">
+
+            <section class="panel">
+                <h2>Discount Details</h2>
+
+                <div class="form-group">
+                    <label for="original-price">Original Price (₹)</label>
+                    <div class="input-wrapper">
+                        <span>₹</span>
+                        <input type="number" id="original-price"
+                               min="0" step="any" value="5000">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="discount-percent">Discount Percentage (%)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="discount-percent"
+                               min="0" max="100" step="any" value="20">
+                        <span>%</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="extra-charge">Additional Charge (₹) – Optional</label>
+                    <div class="input-wrapper">
+                        <span>₹</span>
+                        <input type="number" id="extra-charge"
+                               min="0" step="any" value="0">
+                    </div>
+                </div>
+
+                <button class="calculate-btn" id="calculate-btn">
+                    Calculate Discount
+                </button>
+
+                <button class="reset-btn" id="reset-btn">
+                    Reset
+                </button>
+
+                <p class="error" id="error-message"></p>
+            </section>
+
+            <section class="panel">
+                <h2>Discount Summary</h2>
+
+                <div class="total-result">
+                    <p>Final Price</p>
+                    <h2 id="final-price">₹4,000.00</h2>
+                </div>
+
+                <div class="result-row">
+                    <span>Original Price</span>
+                    <strong id="result-original">₹5,000.00</strong>
+                </div>
+
+                <div class="result-row">
+                    <span>Discount Percentage</span>
+                    <strong id="result-percent">20%</strong>
+                </div>
+
+                <div class="result-row">
+                    <span>Discount Amount</span>
+                    <strong id="discount-amount" class="savings">₹1,000.00</strong>
+                </div>
+
+                <div class="result-row">
+                    <span>Price After Discount</span>
+                    <strong id="discounted-price">₹4,000.00</strong>
+                </div>
+
+                <div class="result-row">
+                    <span>Additional Charge</span>
+                    <strong id="result-extra">₹0.00</strong>
+                </div>
+
+                <div class="result-row">
+                    <span>Total Savings</span>
+                    <strong id="total-savings" class="savings">₹1,000.00</strong>
+                </div>
+
+                <p class="note">
+                    Note: Additional charge is added after applying the discount.
+                    This calculator does not determine taxes or shipping automatically.
+                </p>
+            </section>
+
+        </div>
+    </main>
+
+    <script src="js/theme.js"></script>
+
+    <script>
+        const originalInput = document.getElementById("original-price");
+        const discountInput = document.getElementById("discount-percent");
+        const extraInput = document.getElementById("extra-charge");
+        const errorMessage = document.getElementById("error-message");
+
+        function formatCurrency(value) {
+            return new Intl.NumberFormat("en-IN", {
+                style: "currency",
+                currency: "INR",
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value);
+        }
+
+        function calculateDiscount() {
+            const original = Number(originalInput.value);
+            const percent = Number(discountInput.value);
+            const extra = Number(extraInput.value);
+
+            errorMessage.style.display = "none";
+
+            if (
+                originalInput.value.trim() === "" ||
+                !Number.isFinite(original) ||
+                original <= 0
+            ) {
+                errorMessage.textContent =
+                    "Please enter an original price greater than zero.";
+                errorMessage.style.display = "block";
+                return;
+            }
+
+            if (
+                discountInput.value.trim() === "" ||
+                !Number.isFinite(percent) ||
+                percent < 0 ||
+                percent > 100
+            ) {
+                errorMessage.textContent =
+                    "Discount percentage must be between 0 and 100.";
+                errorMessage.style.display = "block";
+                return;
+            }
+
+            if (
+                extraInput.value.trim() === "" ||
+                !Number.isFinite(extra) ||
+                extra < 0
+            ) {
+                errorMessage.textContent =
+                    "Additional charge cannot be negative or empty.";
+                errorMessage.style.display = "block";
+                return;
+            }
+
+            const discountAmount = original * percent / 100;
+            const discountedPrice = original - discountAmount;
+            const finalPrice = discountedPrice + extra;
+
+            document.getElementById("final-price").textContent =
+                formatCurrency(finalPrice);
+
+            document.getElementById("result-original").textContent =
+                formatCurrency(original);
+
+            document.getElementById("result-percent").textContent =
+                percent + "%";
+
+            document.getElementById("discount-amount").textContent =
+                formatCurrency(discountAmount);
+
+            document.getElementById("discounted-price").textContent =
+                formatCurrency(discountedPrice);
+
+            document.getElementById("result-extra").textContent =
+                formatCurrency(extra);
+
+            document.getElementById("total-savings").textContent =
+                formatCurrency(discountAmount);
+        }
+
+        document.getElementById("calculate-btn").addEventListener(
+            "click", calculateDiscount
+        );
+
+        document.getElementById("reset-btn").addEventListener("click", () => {
+            originalInput.value = 5000;
+            discountInput.value = 20;
+            extraInput.value = 0;
+            errorMessage.style.display = "none";
+            calculateDiscount();
+        });
+
+        document.getElementById("theme-toggle").addEventListener("click", () => {
+            ThemeController.toggle();
+        });
+
+        calculateDiscount();
+    </script>
+
+</body>
+</html>

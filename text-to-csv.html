@@ -1,0 +1,431 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text to CSV | Toolsy</title>
+    <link rel="stylesheet" href="css/design-system.css">
+
+    <style>
+        .converter-container {
+            max-width: 1100px;
+            margin: 85px auto 50px;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .page-heading h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 190px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--background);
+            color: var(--text);
+            resize: vertical;
+            font-family: monospace;
+        }
+
+        select {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        button {
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 18px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 6px 5px 6px 0;
+        }
+
+        .primary {
+            background: #16a34a;
+            color: white;
+        }
+
+        .secondary {
+            background: #64748b;
+            color: white;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 20px;
+            margin: 15px 0;
+        }
+
+        .options label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+        }
+
+        #outputPanel,
+        #previewPanel {
+            display: none;
+        }
+
+        .status {
+            color: #16a34a;
+            margin-top: 10px;
+        }
+
+        @media(max-width: 600px) {
+            .page-heading h1 {
+                font-size: 28px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav style="padding:18px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);">
+    <strong style="font-size:23px;">Toolsy</strong>
+
+    <div>
+        <a href="index.html" style="margin-right:15px;">Home</a>
+        <a href="data-analytics.html" style="margin-right:15px;">Data Analytics</a>
+        <button class="secondary" onclick="ThemeController.toggle()">Switch Theme</button>
+    </div>
+</nav>
+
+<main class="converter-container">
+
+    <header class="page-heading">
+        <h1>Text to CSV Converter</h1>
+        <p>Convert plain text into structured CSV data quickly and easily.</p>
+    </header>
+
+    <section class="panel">
+
+        <h2>Enter Your Text</h2>
+
+        <p style="color:var(--muted);">
+            Separate columns using the selected delimiter and rows using new lines.
+        </p>
+
+        <textarea id="textInput" placeholder="Name | Age | City
+Arun | 25 | Trichy
+Bala | 22 | Chennai
+Kumar | 30 | Madurai"></textarea>
+
+        <div class="options">
+
+            <div>
+                <label for="delimiter">Input Delimiter</label>
+                <br><br>
+
+                <select id="delimiter">
+                    <option value="|">Pipe ( | )</option>
+                    <option value=",">Comma ( , )</option>
+                    <option value=";">Semicolon ( ; )</option>
+                    <option value="tab">Tab</option>
+                </select>
+            </div>
+
+            <label>
+                <input type="checkbox" id="headerOption" checked>
+                First row contains headers
+            </label>
+
+        </div>
+
+        <button class="primary" id="convertBtn">Convert to CSV</button>
+        <button class="secondary" id="clearBtn">Clear</button>
+
+    </section>
+
+    <section class="panel" id="outputPanel">
+
+        <h2>CSV Output</h2>
+
+        <textarea id="csvOutput" readonly></textarea>
+
+        <br>
+
+        <button class="primary" id="downloadBtn">Download CSV</button>
+        <button class="secondary" id="copyBtn">Copy CSV</button>
+
+        <p class="status" id="statusMessage"></p>
+
+    </section>
+
+    <section class="panel" id="previewPanel">
+
+        <h2>Data Preview</h2>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead id="previewHead"></thead>
+                <tbody id="previewBody"></tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script src="js/theme.js"></script>
+
+<script>
+
+const textInput = document.getElementById("textInput");
+const csvOutput = document.getElementById("csvOutput");
+
+let convertedCSV = "";
+
+
+// Escape CSV values
+function escapeCSV(value) {
+
+    const text = String(value);
+
+    if (/[",\n\r]/.test(text)) {
+        return '"' + text.replace(/"/g, '""') + '"';
+    }
+
+    return text;
+}
+
+
+// Convert text into CSV
+function convertToCSV() {
+
+    const input = textInput.value.trim();
+
+    if (!input) {
+        alert("Please enter some text.");
+        return;
+    }
+
+    let delimiter = document.getElementById("delimiter").value;
+
+    if (delimiter === "tab") {
+        delimiter = "\t";
+    }
+
+    const hasHeader = document.getElementById("headerOption").checked;
+
+    const rows = input
+        .split(/\r?\n/)
+        .filter(line => line.trim() !== "")
+        .map(line => line.split(delimiter).map(value => value.trim()));
+
+    if (rows.length === 0) {
+        alert("No valid rows found.");
+        return;
+    }
+
+    const columnCount = rows[0].length;
+
+    if (rows.some(row => row.length !== columnCount)) {
+        alert("All rows must contain the same number of columns.");
+        return;
+    }
+
+    let finalRows = rows;
+
+    if (!hasHeader) {
+
+        const headers = Array.from(
+            { length: columnCount },
+            (_, index) => "Column " + (index + 1)
+        );
+
+        finalRows = [headers, ...rows];
+    }
+
+    // Generate CSV
+    convertedCSV = finalRows
+        .map(row => row.map(escapeCSV).join(","))
+        .join("\n");
+
+    csvOutput.value = convertedCSV;
+
+    document.getElementById("outputPanel").style.display = "block";
+    document.getElementById("previewPanel").style.display = "block";
+
+    const dataRowCount = hasHeader ? rows.length - 1 : rows.length;
+
+    document.getElementById("statusMessage").textContent =
+        "Successfully converted " + dataRowCount + " data rows.";
+
+    showPreview(finalRows);
+}
+
+
+// Display preview
+function showPreview(rows) {
+
+    const head = document.getElementById("previewHead");
+    const body = document.getElementById("previewBody");
+
+    head.innerHTML = "";
+    body.innerHTML = "";
+
+    // First row is always the header
+    const headerRow = rows[0];
+
+    const trHead = document.createElement("tr");
+
+    headerRow.forEach(value => {
+
+        const th = document.createElement("th");
+
+        th.textContent = value;
+
+        trHead.appendChild(th);
+
+    });
+
+    head.appendChild(trHead);
+
+
+    // Remaining rows are data
+    const dataRows = rows.slice(1);
+
+    dataRows.forEach(row => {
+
+        const tr = document.createElement("tr");
+
+        row.forEach(value => {
+
+            const td = document.createElement("td");
+
+            td.textContent = value;
+
+            tr.appendChild(td);
+
+        });
+
+        body.appendChild(tr);
+
+    });
+
+}
+
+
+// Convert button
+document.getElementById("convertBtn").addEventListener("click", convertToCSV);
+
+
+// Clear button
+document.getElementById("clearBtn").addEventListener("click", () => {
+
+    textInput.value = "";
+    csvOutput.value = "";
+    convertedCSV = "";
+
+    document.getElementById("outputPanel").style.display = "none";
+    document.getElementById("previewPanel").style.display = "none";
+    document.getElementById("statusMessage").textContent = "";
+
+});
+
+
+// Copy button
+document.getElementById("copyBtn").addEventListener("click", async () => {
+
+    if (!convertedCSV) return;
+
+    try {
+
+        await navigator.clipboard.writeText(convertedCSV);
+
+        document.getElementById("statusMessage").textContent =
+            "CSV copied successfully!";
+
+    } catch (error) {
+
+        csvOutput.select();
+        document.execCommand("copy");
+
+        document.getElementById("statusMessage").textContent =
+            "CSV copied!";
+
+    }
+
+});
+
+
+// Download button
+document.getElementById("downloadBtn").addEventListener("click", () => {
+
+    if (!convertedCSV) return;
+
+    const blob = new Blob(["\uFEFF" + convertedCSV], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "converted-data.csv";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+});
+
+</script>
+
+</body>
+</html>

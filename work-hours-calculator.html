@@ -1,0 +1,534 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Work Hours Calculator | Toolsy</title>
+  <link rel="stylesheet" href="css/design-system.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .navbar {
+      min-height: 72px;
+      padding: 14px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      color: #10b981;
+      font-size: 25px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-right a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav-right a:hover { color: #10b981; }
+
+    .theme-toggle {
+      background: #10b981;
+      color: #06281e;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 17px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 45px auto;
+      padding: 24px;
+    }
+
+    .header { margin-bottom: 28px; }
+    .header h1 { margin-bottom: 8px; }
+    .subtitle { color: var(--muted); }
+
+    .calculator {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .field { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid #10b981;
+      border-color: #10b981;
+    }
+
+    .time-input {
+      display: grid;
+      grid-template-columns: 1fr 85px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      margin: 24px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .actions button {
+      border: 0;
+      border-radius: 9px;
+      padding: 13px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .calculate {
+      background: #10b981;
+      color: #06281e;
+      flex: 1;
+    }
+
+    .reset {
+      background: #4b5563;
+      color: white;
+    }
+
+    .results {
+      display: none;
+      margin-top: 28px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .result-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 18px;
+      border-radius: 10px;
+    }
+
+    .result-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .result-card strong {
+      font-size: 21px;
+      color: #10b981;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 9px;
+      background: rgba(16,185,129,.12);
+      line-height: 1.6;
+    }
+
+    .error {
+      display: none;
+      color: #ef4444;
+      margin-top: 15px;
+    }
+
+    @media(max-width: 600px) {
+      .navbar {
+        padding: 14px 16px;
+        flex-wrap: wrap;
+      }
+
+      .nav-right {
+        gap: 13px;
+        flex-wrap: wrap;
+      }
+
+      .nav-right a { font-size: 13px; }
+
+      .theme-toggle {
+        padding: 9px 12px;
+        font-size: 12px;
+      }
+
+      .container {
+        margin: 15px auto;
+        padding: 15px;
+      }
+
+      .grid, .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .calculator { padding: 18px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">Toolsy.</a>
+
+    <div class="nav-right">
+      <a href="hr-management.html">HR Management</a>
+      <a href="index.html">Home</a>
+      <button class="theme-toggle" id="theme-toggle" type="button">
+        Switch Theme
+      </button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="header">
+      <h1>Work Hours Calculator</h1>
+      <p class="subtitle">
+        Calculate total working hours, break duration and overtime hours.
+      </p>
+    </div>
+
+    <section class="calculator">
+
+      <div class="field">
+        <label for="employeeName">Employee Name (Optional)</label>
+        <input type="text" id="employeeName" placeholder="Enter employee name">
+      </div>
+
+      <h2 class="section-title">Work Schedule</h2>
+
+      <div class="grid">
+
+        <div class="field">
+          <label for="workDate">Work Date</label>
+          <input type="date" id="workDate">
+        </div>
+
+        <div class="field">
+          <label for="expectedHours">Expected Work Hours</label>
+          <input type="number" id="expectedHours" min="0.1" step="0.5" value="8">
+        </div>
+
+        <div class="field">
+          <label>Work Start Time</label>
+          <div class="time-input">
+            <input type="time" id="startTime" value="09:00">
+            <select id="startPeriod">
+              <option value="AM">AM</option>
+              <option value="PM">PM</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Work End Time</label>
+          <div class="time-input">
+            <input type="time" id="endTime" value="06:00">
+            <select id="endPeriod">
+              <option value="AM">AM</option>
+              <option value="PM" selected>PM</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+
+      <h2 class="section-title">Break Details</h2>
+
+      <div class="grid">
+
+        <div class="field">
+          <label>Break Start Time (Optional)</label>
+          <div class="time-input">
+            <input type="time" id="breakStart" value="01:00">
+            <select id="breakStartPeriod">
+              <option value="AM">AM</option>
+              <option value="PM" selected>PM</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Break End Time (Optional)</label>
+          <div class="time-input">
+            <input type="time" id="breakEnd" value="02:00">
+            <select id="breakEndPeriod">
+              <option value="AM">AM</option>
+              <option value="PM" selected>PM</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="actions">
+        <button class="calculate" onclick="calculateHours()">Calculate</button>
+        <button class="reset" onclick="resetCalculator()">Reset</button>
+      </div>
+
+      <p class="error" id="errorMessage"></p>
+
+      <div class="results" id="results">
+
+        <h2>Work Hours Summary</h2>
+
+        <div class="result-grid">
+
+          <div class="result-card">
+            <span>Total Shift Duration</span>
+            <strong id="shiftResult">—</strong>
+          </div>
+
+          <div class="result-card">
+            <span>Break Duration</span>
+            <strong id="breakResult">—</strong>
+          </div>
+
+          <div class="result-card">
+            <span>Net Working Hours</span>
+            <strong id="workingResult">—</strong>
+          </div>
+
+          <div class="result-card">
+            <span>Overtime Hours</span>
+            <strong id="overtimeResult">—</strong>
+          </div>
+
+        </div>
+
+        <div class="status" id="statusResult"></div>
+
+      </div>
+
+    </section>
+  </main>
+
+  <script src="js/theme.js"></script>
+
+  <script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      ThemeController.toggle();
+    });
+
+    // Convert 12-hour time to minutes from midnight.
+    function toMinutes(time, period) {
+      const [hours, minutes] = time.split(":").map(Number);
+
+      let convertedHours = hours % 12;
+
+      if (period === "PM") {
+        convertedHours += 12;
+      }
+
+      return convertedHours * 60 + minutes;
+    }
+
+    function formatDuration(minutes) {
+      const hours = Math.floor(minutes / 60);
+      const mins = minutes % 60;
+
+      return hours + " hr " + mins + " min";
+    }
+
+    function calculateHours() {
+
+      const name = document.getElementById("employeeName").value.trim();
+      const date = document.getElementById("workDate").value;
+
+      const startTime = document.getElementById("startTime").value;
+      const endTime = document.getElementById("endTime").value;
+
+      const startPeriod = document.getElementById("startPeriod").value;
+      const endPeriod = document.getElementById("endPeriod").value;
+
+      const breakStart = document.getElementById("breakStart").value;
+      const breakEnd = document.getElementById("breakEnd").value;
+
+      const breakStartPeriod = document.getElementById("breakStartPeriod").value;
+      const breakEndPeriod = document.getElementById("breakEndPeriod").value;
+
+      const expected = Number(document.getElementById("expectedHours").value);
+
+      const error = document.getElementById("errorMessage");
+      const results = document.getElementById("results");
+
+      error.style.display = "none";
+      results.style.display = "none";
+
+      if (!date || !startTime || !endTime) {
+        return showError("Please enter Work Date, Start Time and End Time.");
+      }
+
+      if (!Number.isFinite(expected) || expected <= 0) {
+        return showError("Expected Work Hours must be greater than zero.");
+      }
+
+      if (Boolean(breakStart) !== Boolean(breakEnd)) {
+        return showError("Please enter both Break Start Time and Break End Time.");
+      }
+
+      let startMinutes = toMinutes(startTime, startPeriod);
+      let endMinutes = toMinutes(endTime, endPeriod);
+
+      // Overnight shift support.
+      if (endMinutes <= startMinutes) {
+        endMinutes += 1440;
+      }
+
+      const shiftMinutes = endMinutes - startMinutes;
+
+      let breakMinutes = 0;
+
+      if (breakStart && breakEnd) {
+
+        let breakStartMinutes = toMinutes(breakStart, breakStartPeriod);
+        let breakEndMinutes = toMinutes(breakEnd, breakEndPeriod);
+
+        // Place break times on the same timeline as the shift.
+        if (breakStartMinutes < startMinutes) {
+          breakStartMinutes += 1440;
+        }
+
+        if (breakEndMinutes < startMinutes) {
+          breakEndMinutes += 1440;
+        }
+
+        if (breakEndMinutes <= breakStartMinutes) {
+          breakEndMinutes += 1440;
+        }
+
+        if (
+          breakStartMinutes < startMinutes ||
+          breakEndMinutes > endMinutes
+        ) {
+          return showError("Break time must be within the work shift.");
+        }
+
+        breakMinutes = breakEndMinutes - breakStartMinutes;
+
+        if (breakMinutes > shiftMinutes) {
+          return showError("Break duration cannot exceed shift duration.");
+        }
+      }
+
+      const workingMinutes = shiftMinutes - breakMinutes;
+      const expectedMinutes = Math.round(expected * 60);
+
+      const overtimeMinutes = Math.max(0, workingMinutes - expectedMinutes);
+      const shortfallMinutes = Math.max(0, expectedMinutes - workingMinutes);
+
+      document.getElementById("shiftResult").textContent =
+        formatDuration(shiftMinutes);
+
+      document.getElementById("breakResult").textContent =
+        formatDuration(breakMinutes);
+
+      document.getElementById("workingResult").textContent =
+        formatDuration(workingMinutes);
+
+      document.getElementById("overtimeResult").textContent =
+        formatDuration(overtimeMinutes);
+
+      let message = name ? "Employee: " + name + ". " : "";
+
+      if (overtimeMinutes > 0) {
+        message += "You worked " + formatDuration(overtimeMinutes) + " overtime.";
+      } else if (shortfallMinutes > 0) {
+        message += "You worked " + formatDuration(shortfallMinutes) + " less than expected.";
+      } else {
+        message += "You completed the expected work hours.";
+      }
+
+      document.getElementById("statusResult").textContent = message;
+      results.style.display = "block";
+    }
+
+    function showError(message) {
+      const error = document.getElementById("errorMessage");
+      error.textContent = message;
+      error.style.display = "block";
+    }
+
+    function resetCalculator() {
+
+      document.getElementById("employeeName").value = "";
+      document.getElementById("workDate").value = "";
+      document.getElementById("expectedHours").value = "8";
+
+      document.getElementById("startTime").value = "09:00";
+      document.getElementById("startPeriod").value = "AM";
+
+      document.getElementById("endTime").value = "06:00";
+      document.getElementById("endPeriod").value = "PM";
+
+      document.getElementById("breakStart").value = "01:00";
+      document.getElementById("breakStartPeriod").value = "PM";
+
+      document.getElementById("breakEnd").value = "02:00";
+      document.getElementById("breakEndPeriod").value = "PM";
+
+      document.getElementById("results").style.display = "none";
+      document.getElementById("errorMessage").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,66 @@
+
+/* =====================================
+   TOOLSY - COMMON NAVBAR
+===================================== */
+
+.navbar {
+    width: 100%;
+    position: relative;
+    z-index: 100;
+}
+
+.navbar .container {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 12px;
+    min-height: 72px;
+}
+
+.navbar .logo {
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+.navbar nav {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 14px;
+    margin-left: auto;
+}
+
+.navbar nav a {
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.navbar nav .btn {
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+
+    .navbar .container {
+        gap: 6px;
+    }
+
+    .navbar nav {
+        gap: 7px;
+    }
+
+    .navbar nav a {
+        font-size: 12px;
+    }
+
+    .navbar nav .btn {
+        padding: 8px 9px;
+        font-size: 11px;
+    }
+}

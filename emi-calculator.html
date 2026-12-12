@@ -1,0 +1,597 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMI Calculator | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .logo span {
+            color: #10B981;
+        }
+
+        .navbar nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .navbar nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        #theme-toggle {
+            background: #10B981;
+            color: white;
+            border: none;
+            padding: 10px 17px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* PAGE */
+
+        .page-header {
+            text-align: center;
+            padding: 55px 20px 25px;
+        }
+
+        .page-header h1 {
+            font-size: clamp(30px, 5vw, 42px);
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: var(--muted);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #10B981;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .calculator {
+            max-width: 1050px;
+            margin: 15px auto 70px;
+            padding: 0 20px;
+        }
+
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+        }
+
+        .panel h2 {
+            font-size: 21px;
+            margin: 0 0 25px;
+        }
+
+        .form-group {
+            margin-bottom: 23px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            border-radius: 9px;
+            overflow: hidden;
+        }
+
+        .input-wrapper span {
+            padding: 12px 14px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #10B981;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--bg);
+            color: var(--text);
+            outline: none;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 14px;
+            background: #10B981;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .calculate-btn:hover {
+            background: #059669;
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        /* RESULTS */
+
+        .result-panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .emi-result {
+            background: rgba(16, 185, 129, 0.10);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 12px;
+            padding: 22px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .emi-result p {
+            color: var(--muted);
+            margin: 0 0 10px;
+            font-size: 14px;
+        }
+
+        .emi-result h2 {
+            font-size: clamp(28px, 4vw, 36px);
+            color: #10B981;
+            margin: 0;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .result-row span:first-child {
+            color: var(--muted);
+        }
+
+        .result-row strong {
+            text-align: right;
+        }
+
+        .breakdown {
+            margin-top: 25px;
+        }
+
+        .breakdown h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .bar {
+            height: 13px;
+            display: flex;
+            overflow: hidden;
+            border-radius: 20px;
+            background: var(--border);
+        }
+
+        .principal-bar {
+            background: #10B981;
+            width: 70%;
+        }
+
+        .interest-bar {
+            background: #F59E0B;
+            width: 30%;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .principal-dot {
+            background: #10B981;
+        }
+
+        .interest-dot {
+            background: #F59E0B;
+        }
+
+        .error {
+            color: #EF4444;
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        @media (max-width: 750px) {
+            .calculator-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 22px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .navbar .container {
+                padding: 0 12px;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+
+            .navbar nav {
+                gap: 10px;
+            }
+
+            .navbar nav a {
+                font-size: 12px;
+            }
+
+            #theme-toggle {
+                padding: 9px 10px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <header class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">Toolsy<span>.</span></a>
+
+            <nav>
+                <a href="finance.html">Finance Tools</a>
+                <a href="index.html">Home</a>
+                <button id="theme-toggle" type="button">Switch Theme</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HEADER -->
+
+    <section class="page-header">
+        <h1>EMI Calculator</h1>
+        <p>Calculate your monthly loan payments easily.</p>
+        <a href="finance.html" class="back-link">← Back to Finance Tools</a>
+    </section>
+
+    <!-- CALCULATOR -->
+
+    <main class="calculator">
+
+        <div class="calculator-grid">
+
+            <!-- INPUT PANEL -->
+
+            <section class="panel">
+
+                <h2>Loan Details</h2>
+
+                <div class="form-group">
+                    <label for="loan-amount">Loan Amount (₹)</label>
+                    <div class="input-wrapper">
+                        <span>₹</span>
+                        <input type="number" id="loan-amount" min="1" step="any" value="500000">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="interest-rate">Annual Interest Rate (%)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="interest-rate" min="0" max="100" step="any" value="8.5">
+                        <span>%</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="tenure">Loan Tenure</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="tenure" min="1" max="600" step="1" value="5">
+                        <select id="tenure-type" aria-label="Tenure type" style="width:auto;border:0;border-left:1px solid var(--border);border-radius:0;">
+                            <option value="years">Years</option>
+                            <option value="months">Months</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="calculate-btn" id="calculate-btn">
+                    Calculate EMI
+                </button>
+
+                <button class="reset-btn" id="reset-btn">
+                    Reset
+                </button>
+
+                <p class="error" id="error-message"></p>
+
+            </section>
+
+            <!-- RESULT PANEL -->
+
+            <section class="panel result-panel">
+
+                <h2>EMI Summary</h2>
+
+                <div class="emi-result">
+                    <p>Monthly EMI</p>
+                    <h2 id="monthly-emi">₹10,257</h2>
+                </div>
+
+                <div class="result-row">
+                    <span>Principal Amount</span>
+                    <strong id="principal">₹5,00,000</strong>
+                </div>
+
+                <div class="result-row">
+                    <span>Total Interest</span>
+                    <strong id="total-interest">₹1,15,420</strong>
+                </div>
+
+                <div class="result-row">
+                    <span>Total Payment</span>
+                    <strong id="total-payment">₹6,15,420</strong>
+                </div>
+
+                <div class="result-row">
+                    <span>Loan Tenure</span>
+                    <strong id="result-tenure">60 Months</strong>
+                </div>
+
+                <div class="breakdown">
+                    <h3>Payment Breakdown</h3>
+
+                    <div class="bar">
+                        <div class="principal-bar" id="principal-bar"></div>
+                        <div class="interest-bar" id="interest-bar"></div>
+                    </div>
+
+                    <div class="legend">
+                        <span>
+                            <i class="dot principal-dot"></i>
+                            Principal
+                        </span>
+
+                        <span>
+                            <i class="dot interest-dot"></i>
+                            Interest
+                        </span>
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script src="js/theme.js"></script>
+
+    <script>
+        const loanAmount = document.getElementById("loan-amount");
+        const interestRate = document.getElementById("interest-rate");
+        const tenure = document.getElementById("tenure");
+        const tenureType = document.getElementById("tenure-type");
+
+        const errorMessage = document.getElementById("error-message");
+
+        const formatCurrency = amount => {
+            return new Intl.NumberFormat("en-IN", {
+                style: "currency",
+                currency: "INR",
+                maximumFractionDigits: 0
+            }).format(amount);
+        };
+
+        function calculateEMI() {
+
+            const principal = Number(loanAmount.value);
+            const annualRate = Number(interestRate.value);
+            const enteredTenure = Number(tenure.value);
+
+            errorMessage.style.display = "none";
+
+            if (
+                loanAmount.value.trim() === "" ||
+                interestRate.value.trim() === "" ||
+                tenure.value.trim() === "" ||
+                !Number.isFinite(principal) ||
+                !Number.isFinite(annualRate) ||
+                !Number.isFinite(enteredTenure) ||
+                principal <= 0 ||
+                annualRate < 0 ||
+                annualRate > 100 ||
+                enteredTenure <= 0 ||
+                !Number.isInteger(enteredTenure)
+            ) {
+                errorMessage.textContent =
+                    "Please enter valid loan details. Amount and tenure must be positive; interest must be between 0 and 100%.";
+                errorMessage.style.display = "block";
+                return;
+            }
+
+            const months = tenureType.value === "years"
+                ? enteredTenure * 12
+                : enteredTenure;
+
+            if (months > 600) {
+                errorMessage.textContent = "Maximum loan tenure is 600 months (50 years).";
+                errorMessage.style.display = "block";
+                return;
+            }
+
+            const monthlyRate = annualRate / 12 / 100;
+
+            let emi;
+
+            if (monthlyRate === 0) {
+                emi = principal / months;
+            } else {
+                const factor = Math.pow(1 + monthlyRate, months);
+
+                emi = principal * monthlyRate * factor / (factor - 1);
+            }
+
+            const totalPayment = emi * months;
+            const totalInterest = totalPayment - principal;
+
+            const principalPercentage = principal / totalPayment * 100;
+            const interestPercentage = totalInterest / totalPayment * 100;
+
+            document.getElementById("monthly-emi").textContent =
+                formatCurrency(emi);
+
+            document.getElementById("principal").textContent =
+                formatCurrency(principal);
+
+            document.getElementById("total-interest").textContent =
+                formatCurrency(totalInterest);
+
+            document.getElementById("total-payment").textContent =
+                formatCurrency(totalPayment);
+
+            document.getElementById("result-tenure").textContent =
+                months + " Months";
+
+            document.getElementById("principal-bar").style.width =
+                principalPercentage + "%";
+
+            document.getElementById("interest-bar").style.width =
+                interestPercentage + "%";
+        }
+
+        document.getElementById("calculate-btn").addEventListener("click", calculateEMI);
+
+        document.getElementById("reset-btn").addEventListener("click", () => {
+
+            loanAmount.value = 500000;
+            interestRate.value = 8.5;
+            tenure.value = 5;
+            tenureType.value = "years";
+
+            errorMessage.style.display = "none";
+
+            calculateEMI();
+        });
+
+        document.getElementById("theme-toggle").addEventListener("click", () => {
+            ThemeController.toggle();
+        });
+
+        calculateEMI();
+    </script>
+
+</body>
+</html>

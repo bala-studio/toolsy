@@ -1,0 +1,483 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV to Excel Converter | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/homepage.css">
+
+    <style>
+        .converter-container {
+            max-width: 1000px;
+            margin: 45px auto;
+            padding: 20px;
+        }
+
+        .page-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .page-heading h1 {
+            font-size: clamp(28px, 5vw, 38px);
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+        }
+
+        .converter-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        .converter-card h2 {
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 220px;
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg);
+            color: var(--text);
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus,
+        input[type="file"]:focus-visible {
+            border-color: var(--color-primary);
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg);
+            color: var(--text);
+            font-family: inherit;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .primary-btn,
+        .secondary-btn {
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 12px 20px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .primary-btn {
+            background: var(--color-primary);
+            color: #FFFFFF;
+        }
+
+        .primary-btn:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .secondary-btn {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .secondary-btn:hover {
+            border-color: var(--color-primary);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            display: none;
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            overflow-wrap: anywhere;
+        }
+
+        .status.success {
+            display: block;
+            background: rgba(16, 185, 129, 0.12);
+            color: #10B981;
+        }
+
+        .status.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.12);
+            color: #EF4444;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            border: 1px solid var(--border);
+            padding: 11px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--text);
+        }
+
+        td {
+            color: var(--text);
+        }
+
+        .file-info {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        #previewInfo {
+            color: var(--muted);
+        }
+
+        @media (max-width: 600px) {
+            .converter-container {
+                padding: 12px;
+                margin-top: 25px;
+            }
+
+            .converter-card {
+                padding: 17px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .button-group button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header class="container">
+        <nav class="navbar">
+            <a href="index.html" class="logo">Toolsy<span>.</span></a>
+
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="excel-office.html">Excel & Office</a>
+            </div>
+
+            <div class="nav-actions">
+                <button class="btn" onclick="ThemeController.toggle()">
+                    Switch Theme
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="converter-container">
+
+        <div class="page-heading">
+            <h1>CSV to Excel Converter</h1>
+            <p>Convert your CSV data into a downloadable Excel workbook.</p>
+        </div>
+
+        <!-- Upload CSV -->
+        <section class="converter-card">
+            <h2>Upload CSV File</h2>
+
+            <input type="file" id="csvFile" accept=".csv,text/csv">
+
+            <p class="file-info">
+                Select a CSV file from your computer.
+            </p>
+        </section>
+
+        <!-- Paste CSV -->
+        <section class="converter-card">
+            <h2>Or Paste CSV Data</h2>
+
+            <textarea id="csvInput" placeholder="Name,Age,Department,Salary
+Arun,25,IT,30000
+Bala,22,HR,25000
+Kumar,30,IT,40000"></textarea>
+
+            <div class="button-group">
+                <button class="primary-btn" onclick="loadCSV()">
+                    Preview CSV
+                </button>
+
+                <button class="secondary-btn" onclick="resetTool()">
+                    Reset
+                </button>
+            </div>
+
+            <div id="status" class="status"></div>
+        </section>
+
+        <!-- Preview -->
+        <section class="converter-card">
+            <h2>CSV Preview</h2>
+
+            <p id="previewInfo">No CSV data loaded yet.</p>
+
+            <div class="table-wrapper" id="previewTable"></div>
+
+            <div class="button-group">
+                <button class="primary-btn" id="downloadBtn"
+                    onclick="downloadExcel()" disabled>
+                    Download Excel (.xlsx)
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/theme.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <script>
+        let workbookData = [];
+
+        const csvInput = document.getElementById("csvInput");
+        const csvFile = document.getElementById("csvFile");
+        const statusBox = document.getElementById("status");
+        const previewTable = document.getElementById("previewTable");
+        const previewInfo = document.getElementById("previewInfo");
+        const downloadBtn = document.getElementById("downloadBtn");
+
+        // Upload CSV file
+        csvFile.addEventListener("change", function () {
+            const file = this.files[0];
+
+            if (!file) return;
+
+            if (!file.name.toLowerCase().endsWith(".csv")) {
+                showStatus("Please select a CSV file.", "error");
+                this.value = "";
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                csvInput.value = event.target.result;
+                loadCSV();
+            };
+
+            reader.onerror = function () {
+                showStatus("Unable to read the selected file.", "error");
+            };
+
+            reader.readAsText(file);
+        });
+
+        // Status message
+        function showStatus(message, type) {
+            statusBox.textContent = message;
+            statusBox.className = "status " + type;
+        }
+
+        // Load CSV data
+        function loadCSV() {
+            const text = csvInput.value.trim();
+
+            if (!text) {
+                showStatus("Please upload or paste CSV data first.", "error");
+                return;
+            }
+
+            if (typeof XLSX === "undefined") {
+                showStatus(
+                    "Excel library could not load. Check your internet connection and refresh the page.",
+                    "error"
+                );
+                return;
+            }
+
+            try {
+                const workbook = XLSX.read(text, {
+                    type: "string",
+                    raw: false
+                });
+
+                const firstSheet =
+                    workbook.Sheets[workbook.SheetNames[0]];
+
+                workbookData = XLSX.utils.sheet_to_json(firstSheet, {
+                    header: 1,
+                    defval: ""
+                });
+
+                if (!workbookData.length) {
+                    workbookData = [];
+                    downloadBtn.disabled = true;
+                    showStatus("No valid CSV data found.", "error");
+                    return;
+                }
+
+                renderPreview();
+                downloadBtn.disabled = false;
+
+                showStatus("CSV data loaded successfully!", "success");
+
+            } catch (error) {
+                console.error(error);
+                workbookData = [];
+                previewTable.innerHTML = "";
+                previewInfo.textContent = "No CSV data loaded yet.";
+                downloadBtn.disabled = true;
+
+                showStatus(
+                    "Unable to process CSV data. Please check the format.",
+                    "error"
+                );
+            }
+        }
+
+        // Render CSV preview
+        function renderPreview() {
+            const headers = workbookData[0] || [];
+            const dataRows = Math.max(0, workbookData.length - 1);
+
+            previewInfo.textContent =
+                "Total Rows: " + dataRows +
+                " | Total Columns: " + headers.length;
+
+            let html = "<table><thead><tr>";
+
+            headers.forEach(header => {
+                html += "<th>" + escapeHTML(header) + "</th>";
+            });
+
+            html += "</tr></thead><tbody>";
+
+            workbookData.slice(1, 11).forEach(row => {
+                html += "<tr>";
+
+                headers.forEach((header, index) => {
+                    html += "<td>" +
+                        escapeHTML(row[index] ?? "") +
+                        "</td>";
+                });
+
+                html += "</tr>";
+            });
+
+            html += "</tbody></table>";
+
+            if (dataRows > 10) {
+                html +=
+                    "<p class='file-info'>Showing first 10 data rows.</p>";
+            }
+
+            previewTable.innerHTML = html;
+        }
+
+        // Escape HTML
+        function escapeHTML(value) {
+            return String(value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Download Excel
+        function downloadExcel() {
+            if (!workbookData.length) {
+                showStatus("Please load CSV data first.", "error");
+                return;
+            }
+
+            if (typeof XLSX === "undefined") {
+                showStatus(
+                    "Excel library is unavailable. Check your internet connection.",
+                    "error"
+                );
+                return;
+            }
+
+            try {
+                const worksheet = XLSX.utils.aoa_to_sheet(workbookData);
+                const workbook = XLSX.utils.book_new();
+
+                XLSX.utils.book_append_sheet(
+                    workbook,
+                    worksheet,
+                    "CSV Data"
+                );
+
+                XLSX.writeFile(
+                    workbook,
+                    "toolsy-converted-data.xlsx"
+                );
+
+                showStatus(
+                    "Excel file generated successfully!",
+                    "success"
+                );
+
+            } catch (error) {
+                console.error(error);
+                showStatus("Unable to generate Excel file.", "error");
+            }
+        }
+
+        // Reset tool
+        function resetTool() {
+            csvInput.value = "";
+            csvFile.value = "";
+            workbookData = [];
+
+            previewTable.innerHTML = "";
+            previewInfo.textContent = "No CSV data loaded yet.";
+
+            downloadBtn.disabled = true;
+
+            statusBox.textContent = "";
+            statusBox.className = "status";
+        }
+    </script>
+
+</body>
+</html>

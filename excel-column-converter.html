@@ -1,0 +1,645 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Column Converter | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        /* Navbar */
+
+        .navbar .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 72px;
+            gap: 15px;
+        }
+
+        .navbar .logo {
+            flex-shrink: 0;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1.2px;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .navbar .logo span {
+            color: #10B981;
+        }
+
+        .navbar nav {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .navbar nav a {
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        /* Header */
+
+        .page-header {
+            text-align: center;
+            padding: 55px 20px 25px;
+        }
+
+        .page-header h1 {
+            font-size: clamp(28px, 5vw, 42px);
+            margin-bottom: 12px;
+        }
+
+        .page-header p {
+            color: var(--text-secondary, #9CA3AF);
+            line-height: 1.6;
+        }
+
+        /* Main */
+
+        .main-container {
+            max-width: 950px;
+            margin: 20px auto 70px;
+            padding: 0 20px;
+        }
+
+        .converter-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 28px;
+            margin-bottom: 22px;
+        }
+
+        .converter-card h2 {
+            font-size: 21px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: 600;
+        }
+
+        .form-group select,
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--background);
+            color: var(--text);
+            font-size: 15px;
+            outline: none;
+        }
+
+        .form-group textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #10B981;
+        }
+
+        .form-group select option {
+            background: var(--card);
+            color: var(--text);
+        }
+
+        .btn-primary {
+            padding: 13px 22px;
+            border: none;
+            border-radius: 9px;
+            background: #10B981;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: #059669;
+        }
+
+        .btn-secondary {
+            padding: 11px 18px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Results */
+
+        .result-box {
+            display: none;
+            margin-top: 22px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .result-box h3 {
+            margin-bottom: 14px;
+        }
+
+        .result-output {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .result-item {
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .result-item span {
+            display: block;
+            color: var(--text-secondary, #9CA3AF);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .result-item strong {
+            color: #10B981;
+            font-size: 20px;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .message {
+            margin-top: 12px;
+            color: #10B981;
+            font-size: 14px;
+        }
+
+        /* Info */
+
+        .info-text {
+            color: var(--text-secondary, #9CA3AF);
+            line-height: 1.7;
+        }
+
+        .example-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .example-table th,
+        .example-table td {
+            padding: 12px;
+            border: 1px solid var(--border);
+            text-align: left;
+        }
+
+        .example-table th {
+            background: var(--background);
+        }
+
+        @media (max-width: 600px) {
+            .converter-card {
+                padding: 20px;
+            }
+
+            .navbar .logo {
+                font-size: 24px;
+            }
+
+            .navbar nav {
+                gap: 10px;
+            }
+
+            .result-output {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+
+    <header class="navbar">
+        <div class="container">
+
+            <a href="index.html" class="logo">
+                Toolsy<span>.</span>
+            </a>
+
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="excel-office.html">Excel & Office</a>
+
+                <button class="btn" id="theme-toggle" type="button">
+                    Switch Theme
+                </button>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <!-- Header -->
+
+    <section class="page-header">
+
+        <h1>Excel Column Converter</h1>
+
+        <p>
+            Convert Excel column letters into numbers and numbers into letters.
+        </p>
+
+    </section>
+
+
+    <!-- Main -->
+
+    <main class="main-container">
+
+        <section class="converter-card">
+
+            <h2>Column Converter</h2>
+
+            <div class="form-group">
+
+                <label for="conversion-type">
+                    Select Conversion Type
+                </label>
+
+                <select id="conversion-type">
+
+                    <option value="letter-to-number">
+                        Column Letter to Number
+                    </option>
+
+                    <option value="number-to-letter">
+                        Column Number to Letter
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="input-value" id="input-label">
+                    Enter Excel Column Letters
+                </label>
+
+                <textarea
+                    id="input-value"
+                    placeholder="Example: A, B, C, AA, AB"
+                ></textarea>
+
+                <small class="info-text">
+                    You can enter multiple values separated by commas or new lines.
+                </small>
+
+            </div>
+
+
+            <button class="btn-primary" id="convert-btn" type="button">
+                Convert
+            </button>
+
+
+            <div class="result-box" id="result-box">
+
+                <h3>Conversion Results</h3>
+
+                <div id="result-output" class="result-output"></div>
+
+                <div class="button-row">
+
+                    <button class="btn-primary" id="copy-btn" type="button">
+                        Copy Results
+                    </button>
+
+                    <button class="btn-secondary" id="reset-btn" type="button">
+                        Reset
+                    </button>
+
+                </div>
+
+                <p class="message" id="message" aria-live="polite"></p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Examples -->
+
+        <section class="converter-card">
+
+            <h2>Excel Column Reference</h2>
+
+            <p class="info-text">
+                Excel uses letters to identify columns. Each column has a corresponding number.
+            </p>
+
+            <table class="example-table">
+
+                <thead>
+                    <tr>
+                        <th>Column Letter</th>
+                        <th>Column Number</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr><td>A</td><td>1</td></tr>
+                    <tr><td>B</td><td>2</td></tr>
+                    <tr><td>C</td><td>3</td></tr>
+                    <tr><td>Z</td><td>26</td></tr>
+                    <tr><td>AA</td><td>27</td></tr>
+                    <tr><td>AB</td><td>28</td></tr>
+                    <tr><td>AZ</td><td>52</td></tr>
+                    <tr><td>BA</td><td>53</td></tr>
+                    <tr><td>XFD</td><td>16384</td></tr>
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+
+    <!-- JavaScript -->
+
+    <script src="js/theme.js"></script>
+
+    <script>
+
+        const conversionType = document.getElementById("conversion-type");
+
+        const inputValue = document.getElementById("input-value");
+
+        const inputLabel = document.getElementById("input-label");
+
+        const resultBox = document.getElementById("result-box");
+
+        const resultOutput = document.getElementById("result-output");
+
+        const message = document.getElementById("message");
+
+
+        // Update Input Label
+
+        conversionType.addEventListener("change", () => {
+
+            if (conversionType.value === "letter-to-number") {
+
+                inputLabel.textContent = "Enter Excel Column Letters";
+
+                inputValue.placeholder = "Example: A, B, C, AA, AB";
+
+            } else {
+
+                inputLabel.textContent = "Enter Column Numbers";
+
+                inputValue.placeholder = "Example: 1, 2, 3, 27, 28";
+
+            }
+
+            resultBox.style.display = "none";
+
+        });
+
+
+        // Letter to Number
+
+        function letterToNumber(letters) {
+
+            let number = 0;
+
+            for (const character of letters) {
+
+                number = number * 26 + character.charCodeAt(0) - 64;
+
+            }
+
+            return number;
+
+        }
+
+
+        // Number to Letter
+
+        function numberToLetter(number) {
+
+            let letters = "";
+
+            while (number > 0) {
+
+                let remainder = (number - 1) % 26;
+
+                letters = String.fromCharCode(65 + remainder) + letters;
+
+                number = Math.floor((number - 1) / 26);
+
+            }
+
+            return letters;
+
+        }
+
+
+        // Convert
+
+        document.getElementById("convert-btn").addEventListener("click", () => {
+
+            const values = inputValue.value
+                .split(/[\n,]+/)
+                .map(value => value.trim())
+                .filter(value => value !== "");
+
+            if (values.length === 0) {
+
+                alert("Please enter a value to convert.");
+
+                return;
+
+            }
+
+            const type = conversionType.value;
+
+            const results = [];
+
+            for (const value of values) {
+
+                if (type === "letter-to-number") {
+
+                    const letters = value.toUpperCase();
+
+                    if (!/^[A-Z]{1,3}$/.test(letters)) {
+
+                        alert("Invalid column letter: " + value);
+
+                        return;
+
+                    }
+
+                    const number = letterToNumber(letters);
+
+                    if (number > 16384) {
+
+                        alert("Excel maximum column is XFD (16384).");
+
+                        return;
+
+                    }
+
+                    results.push({
+                        input: letters,
+                        output: number
+                    });
+
+                } else {
+
+                    const number = Number(value);
+
+                    if (
+                        !Number.isInteger(number) ||
+                        number < 1 ||
+                        number > 16384
+                    ) {
+
+                        alert("Enter a valid column number between 1 and 16384.");
+
+                        return;
+
+                    }
+
+                    results.push({
+                        input: number,
+                        output: numberToLetter(number)
+                    });
+
+                }
+
+            }
+
+
+            // Display Results
+
+            resultOutput.innerHTML = results.map(item => `
+
+                <div class="result-item">
+
+                    <span>${item.input}</span>
+
+                    <strong>${item.output}</strong>
+
+                </div>
+
+            `).join("");
+
+
+            resultBox.style.display = "block";
+
+            message.textContent = "";
+
+        });
+
+
+        // Copy Results
+
+        document.getElementById("copy-btn").addEventListener("click", async () => {
+
+            const items = [...resultOutput.querySelectorAll(".result-item")];
+
+            const text = items.map(item => {
+
+                const label = item.querySelector("span").textContent;
+
+                const result = item.querySelector("strong").textContent;
+
+                return `${label} = ${result}`;
+
+            }).join("\n");
+
+            try {
+
+                await navigator.clipboard.writeText(text);
+
+                message.textContent = "Results copied successfully!";
+
+            } catch (error) {
+
+                message.textContent = "Copy failed. Please copy manually.";
+
+            }
+
+        });
+
+
+        // Reset
+
+        document.getElementById("reset-btn").addEventListener("click", () => {
+
+            inputValue.value = "";
+
+            conversionType.value = "letter-to-number";
+
+            inputLabel.textContent = "Enter Excel Column Letters";
+
+            inputValue.placeholder = "Example: A, B, C, AA, AB";
+
+            resultBox.style.display = "none";
+
+            message.textContent = "";
+
+        });
+
+
+        // Theme Toggle
+
+        document.getElementById("theme-toggle").addEventListener("click", () => {
+
+            ThemeController.toggle();
+
+        });
+
+    </script>
+
+</body>
+</html>

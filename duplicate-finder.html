@@ -1,0 +1,565 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duplicate Finder | Toolsy</title>
+    <link rel="stylesheet" href="css/design-system.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 6%;
+            border-bottom: 1px solid var(--border);
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+            color: #22c55e;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .theme-btn {
+            background: #22c55e;
+            color: #052e16;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 55px 20px 30px;
+        }
+
+        .hero h1 { font-size: 36px; margin-bottom: 12px; }
+        .hero p { color: var(--muted); }
+
+        .container {
+            max-width: 1100px;
+            margin: 20px auto 70px;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .card h2 { font-size: 20px; margin-top: 0; }
+
+        .description {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        input[type="file"], select {
+            max-width: 100%;
+            margin: 12px 0 18px;
+            color: var(--text);
+        }
+
+        select {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 12px 19px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .primary { background: #22c55e; color: #052e16; }
+        .secondary { background: #374151; color: white; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .stat {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .stat p { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+        .stat h3 { font-size: 25px; margin: 0; color: #22c55e; }
+
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 450px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        th { background: var(--card); position: sticky; top: 0; }
+        td { color: var(--text); }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .tab-btn { background: #374151; color: white; }
+        .tab-btn.active { background: #22c55e; color: #052e16; }
+
+        .message { margin-top: 15px; font-size: 14px; font-weight: 600; }
+        .success { color: #22c55e; }
+        .error { color: #ef4444; }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+        }
+
+        @media(max-width: 700px) {
+            .hero h1 { font-size: 28px; }
+            .stats { grid-template-columns: 1fr; }
+            .card { padding: 17px; }
+            .navbar { padding: 15px 4%; }
+            .nav-links { gap: 12px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">Toolsy</a>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="data-analytics.html">Data Analytics</a>
+        <button class="theme-btn" onclick="ThemeController.toggle()">Switch Theme</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <h1>Duplicate Finder</h1>
+    <p>Find duplicate records in your CSV dataset using any column.</p>
+</header>
+
+<main class="container">
+
+    <section class="card">
+        <h2>Upload CSV File</h2>
+        <p class="description">Upload a CSV file to identify duplicate records.</p>
+
+        <input type="file" id="fileInput" accept=".csv,.txt">
+
+        <div class="description">Or paste your CSV data below:</div>
+
+        <textarea id="csvInput"
+            placeholder="Name,Age,City&#10;Arun,22,Trichy&#10;Bala,21,Madurai"
+            style="width:100%;min-height:200px;padding:15px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-family:Consolas,monospace;"></textarea>
+
+        <h3>Find duplicates based on</h3>
+        <select id="columnSelect">
+            <option value="all">All Columns (Entire Row)</option>
+        </select>
+
+        <div class="buttons">
+            <button class="primary" onclick="findDuplicates()">Find Duplicates</button>
+            <button class="secondary" onclick="clearAll()">Clear All</button>
+        </div>
+
+        <div id="message" class="message"></div>
+    </section>
+
+    <section id="results" style="display:none;">
+
+        <div class="stats">
+            <div class="stat">
+                <p>Total Data Rows</p>
+                <h3 id="totalRows">0</h3>
+            </div>
+            <div class="stat">
+                <p>Duplicate Records</p>
+                <h3 id="duplicateRows">0</h3>
+            </div>
+            <div class="stat">
+                <p>Unique Records</p>
+                <h3 id="uniqueRows">0</h3>
+            </div>
+        </div>
+
+        <section class="card">
+            <h2>Analysis Results</h2>
+
+            <div class="tabs">
+                <button class="tab-btn active" id="duplicateTab" onclick="showView('duplicates')">
+                    Duplicates
+                </button>
+                <button class="tab-btn" id="uniqueTab" onclick="showView('unique')">
+                    Unique Records
+                </button>
+            </div>
+
+            <div class="table-wrapper">
+                <table id="resultTable"></table>
+            </div>
+
+            <div class="buttons">
+                <button class="primary" onclick="downloadResults()">
+                    Download Current View
+                </button>
+            </div>
+        </section>
+
+    </section>
+</main>
+
+<footer class="footer">Toolsy - Simple Tools for Everyday Work</footer>
+
+<script src="js/theme.js"></script>
+
+<script>
+let csvRows = [];
+let duplicateRecords = [];
+let uniqueRecords = [];
+let currentView = "duplicates";
+let headers = [];
+let delimiter = ",";
+
+const fileInput = document.getElementById("fileInput");
+const csvInput = document.getElementById("csvInput");
+const columnSelect = document.getElementById("columnSelect");
+
+fileInput.addEventListener("change", function () {
+    const file = this.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+        csvInput.value = event.target.result;
+        prepareColumns();
+        showMessage("CSV file loaded successfully.", "success");
+    };
+
+    reader.onerror = function () {
+        showMessage("Unable to read this file.", "error");
+    };
+
+    reader.readAsText(file);
+});
+
+csvInput.addEventListener("input", prepareColumns);
+
+function detectDelimiter(text) {
+    const firstLine = text.split(/\r\n|\n|\r/)[0] || "";
+    const options = [",", ";", "\t"];
+    let best = ",";
+    let highest = -1;
+
+    options.forEach(separator => {
+        let count = 0;
+        let quoted = false;
+
+        for (let i = 0; i < firstLine.length; i++) {
+            if (firstLine[i] === '"') {
+                if (quoted && firstLine[i + 1] === '"') i++;
+                else quoted = !quoted;
+            } else if (firstLine[i] === separator && !quoted) {
+                count++;
+            }
+        }
+
+        if (count > highest) {
+            highest = count;
+            best = separator;
+        }
+    });
+
+    return best;
+}
+
+function parseCSV(text, separator) {
+    const result = [];
+    let row = [];
+    let cell = "";
+    let quoted = false;
+
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+
+        if (char === '"') {
+            if (quoted && text[i + 1] === '"') {
+                cell += '"';
+                i++;
+            } else {
+                quoted = !quoted;
+            }
+        } else if (char === separator && !quoted) {
+            row.push(cell.trim());
+            cell = "";
+        } else if ((char === "\n" || char === "\r") && !quoted) {
+            if (char === "\r" && text[i + 1] === "\n") i++;
+            row.push(cell.trim());
+            result.push(row);
+            row = [];
+            cell = "";
+        } else {
+            cell += char;
+        }
+    }
+
+    if (cell.length || row.length) {
+        row.push(cell.trim());
+        result.push(row);
+    }
+
+    return result;
+}
+
+function prepareColumns() {
+    const text = csvInput.value.trim().replace(/^\uFEFF/, "");
+    if (!text) return;
+
+    delimiter = detectDelimiter(text);
+    const rows = parseCSV(text, delimiter);
+
+    if (!rows.length) return;
+
+    const previous = columnSelect.value;
+    headers = rows[0];
+
+    columnSelect.innerHTML = '<option value="all">All Columns (Entire Row)</option>';
+
+    headers.forEach((header, index) => {
+        const option = document.createElement("option");
+        option.value = index;
+        option.textContent = header || "Column " + (index + 1);
+        columnSelect.appendChild(option);
+    });
+
+    if ([...columnSelect.options].some(option => option.value === previous)) {
+        columnSelect.value = previous;
+    }
+}
+
+function findDuplicates() {
+    const text = csvInput.value.replace(/^\uFEFF/, "");
+
+    if (!text.trim()) {
+        showMessage("Please upload or paste CSV data first.", "error");
+        return;
+    }
+
+    delimiter = detectDelimiter(text);
+    csvRows = parseCSV(text, delimiter);
+
+    if (csvRows.length < 2) {
+        showMessage("CSV must contain a header and at least one data row.", "error");
+        return;
+    }
+
+    headers = csvRows[0];
+    const data = csvRows.slice(1).filter(row =>
+        row.some(cell => cell.trim() !== "")
+    );
+
+    const selectedColumn = columnSelect.value;
+    const seen = new Set();
+
+    duplicateRecords = [];
+    uniqueRecords = [];
+
+    data.forEach(row => {
+        const key = selectedColumn === "all"
+            ? JSON.stringify(row)
+            : JSON.stringify(row[Number(selectedColumn)] ?? "");
+
+        if (seen.has(key)) {
+            duplicateRecords.push(row);
+        } else {
+            seen.add(key);
+            uniqueRecords.push(row);
+        }
+    });
+
+    document.getElementById("totalRows").textContent = data.length;
+    document.getElementById("duplicateRows").textContent = duplicateRecords.length;
+    document.getElementById("uniqueRows").textContent = uniqueRecords.length;
+
+    document.getElementById("results").style.display = "block";
+
+    showView("duplicates");
+
+    showMessage("Duplicate analysis completed successfully!", "success");
+}
+
+function showView(view) {
+    currentView = view;
+
+    const records = view === "duplicates"
+        ? duplicateRecords
+        : uniqueRecords;
+
+    document.getElementById("duplicateTab").classList.toggle("active", view === "duplicates");
+    document.getElementById("uniqueTab").classList.toggle("active", view === "unique");
+
+    const table = document.getElementById("resultTable");
+    table.innerHTML = "";
+
+    const thead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+
+    headers.forEach(header => {
+        const th = document.createElement("th");
+        th.textContent = header;
+        headerRow.appendChild(th);
+    });
+
+    thead.appendChild(headerRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+
+    records.forEach(row => {
+        const tr = document.createElement("tr");
+
+        headers.forEach((_, index) => {
+            const td = document.createElement("td");
+            td.textContent = row[index] ?? "";
+            tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+
+    if (!records.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = Math.max(headers.length, 1);
+        td.textContent = "No records found.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+    }
+}
+
+function downloadResults() {
+    const records = currentView === "duplicates"
+        ? duplicateRecords
+        : uniqueRecords;
+
+    const allRows = [headers, ...records];
+
+    const content = allRows.map(row =>
+        row.map(value => {
+            const text = String(value ?? "");
+            return /[",\r\n]/.test(text)
+                ? '"' + text.replace(/"/g, '""') + '"'
+                : text;
+        }).join(delimiter)
+    ).join("\r\n");
+
+    const blob = new Blob(["\uFEFF" + content], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = currentView === "duplicates"
+        ? "duplicate-records.csv"
+        : "unique-records.csv";
+
+    link.click();
+    URL.revokeObjectURL(url);
+}
+
+function clearAll() {
+    csvInput.value = "";
+    fileInput.value = "";
+    csvRows = [];
+    duplicateRecords = [];
+    uniqueRecords = [];
+    headers = [];
+
+    document.getElementById("results").style.display = "none";
+    document.getElementById("resultTable").innerHTML = "";
+
+    columnSelect.innerHTML = '<option value="all">All Columns (Entire Row)</option>';
+
+    showMessage("", "");
+}
+
+function showMessage(text, type) {
+    const element = document.getElementById("message");
+    element.textContent = text;
+    element.className = "message " + type;
+}
+</script>
+
+</body>
+</html>

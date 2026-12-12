@@ -1,0 +1,613 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV Cleaner | Toolsy</title>
+    <link rel="stylesheet" href="css/design-system.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 6%;
+            border-bottom: 1px solid var(--border);
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+            color: #22c55e;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .theme-btn {
+            background: #22c55e;
+            color: #052e16;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 55px 20px 30px;
+        }
+
+        .hero h1 {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 20px auto 70px;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-top: 0;
+        }
+
+        .description {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 230px;
+            resize: vertical;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--background, var(--card));
+            color: var(--text);
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input[type="file"] {
+            max-width: 100%;
+            margin: 12px 0 18px;
+            color: var(--text);
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin: 20px 0;
+        }
+
+        .options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .options input {
+            accent-color: #22c55e;
+            width: 16px;
+            height: 16px;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 12px 19px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .primary {
+            background: #22c55e;
+            color: #052e16;
+        }
+
+        .secondary {
+            background: #374151;
+            color: white;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .stat {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .stat p {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0 0 8px;
+        }
+
+        .stat h3 {
+            font-size: 25px;
+            margin: 0;
+            color: #22c55e;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 450px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        th {
+            background: var(--card);
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            color: var(--text);
+        }
+
+        .message {
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .success { color: #22c55e; }
+        .error { color: #ef4444; }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+        }
+
+        @media(max-width: 700px) {
+            .hero h1 { font-size: 28px; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .card { padding: 17px; }
+            .navbar { padding: 15px 4%; }
+            .nav-links { gap: 12px; }
+        }
+
+        @media(max-width: 420px) {
+            .nav-links { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">Toolsy</a>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="data-analytics.html">Data Analytics</a>
+        <button class="theme-btn" onclick="ThemeController.toggle()">
+            Switch Theme
+        </button>
+    </div>
+</nav>
+
+<header class="hero">
+    <h1>CSV Cleaner</h1>
+    <p>Clean, organize and remove duplicate records from your CSV data.</p>
+</header>
+
+<main class="container">
+
+    <section class="card">
+        <h2>Upload CSV File</h2>
+        <p class="description">
+            Upload a CSV file or paste your CSV data below.
+        </p>
+
+        <input type="file" id="fileInput" accept=".csv,.txt">
+
+        <textarea id="csvInput"
+            placeholder="Paste your CSV data here...
+
+Example:
+Name,Age,City
+Arun,22,Trichy
+Bala,21,Madurai
+Arun,22,Trichy"></textarea>
+
+        <div class="options">
+            <label>
+                <input type="checkbox" id="trimSpaces" checked>
+                Remove extra spaces
+            </label>
+
+            <label>
+                <input type="checkbox" id="removeEmpty" checked>
+                Remove empty rows
+            </label>
+
+            <label>
+                <input type="checkbox" id="removeDuplicates" checked>
+                Remove duplicate rows
+            </label>
+        </div>
+
+        <div class="buttons">
+            <button class="primary" onclick="cleanCSV()">Clean CSV</button>
+            <button class="secondary" onclick="clearAll()">Clear All</button>
+        </div>
+
+        <div id="message" class="message"></div>
+    </section>
+
+    <section id="results" style="display:none;">
+
+        <div class="stats">
+            <div class="stat">
+                <p>Original Rows</p>
+                <h3 id="originalRows">0</h3>
+            </div>
+
+            <div class="stat">
+                <p>Cleaned Rows</p>
+                <h3 id="cleanedRows">0</h3>
+            </div>
+
+            <div class="stat">
+                <p>Duplicates Removed</p>
+                <h3 id="duplicatesRemoved">0</h3>
+            </div>
+
+            <div class="stat">
+                <p>Empty Rows Removed</p>
+                <h3 id="emptyRemoved">0</h3>
+            </div>
+        </div>
+
+        <section class="card">
+            <h2>Cleaned Data Preview</h2>
+            <p class="description">Preview of your cleaned CSV dataset.</p>
+
+            <div class="table-wrapper">
+                <table id="previewTable"></table>
+            </div>
+
+            <div class="buttons">
+                <button class="primary" onclick="downloadCSV()">
+                    Download Cleaned CSV
+                </button>
+            </div>
+        </section>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    Toolsy - Simple Tools for Everyday Work
+</footer>
+
+<script src="js/theme.js"></script>
+
+<script>
+let cleanedData = [];
+
+const fileInput = document.getElementById("fileInput");
+const csvInput = document.getElementById("csvInput");
+const message = document.getElementById("message");
+
+fileInput.addEventListener("change", function () {
+    const file = this.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+        csvInput.value = event.target.result;
+        showMessage("CSV file loaded successfully.", "success");
+    };
+
+    reader.onerror = function () {
+        showMessage("Unable to read this file.", "error");
+    };
+
+    reader.readAsText(file);
+});
+
+function detectDelimiter(text) {
+    const firstLine = text.split(/\r\n|\n|\r/)[0] || "";
+    const delimiters = [",", ";", "\t"];
+
+    let bestDelimiter = ",";
+    let highestCount = -1;
+
+    delimiters.forEach(delimiter => {
+        let count = 0;
+        let insideQuotes = false;
+
+        for (let i = 0; i < firstLine.length; i++) {
+            if (firstLine[i] === '"') {
+                if (insideQuotes && firstLine[i + 1] === '"') {
+                    i++;
+                } else {
+                    insideQuotes = !insideQuotes;
+                }
+            } else if (firstLine[i] === delimiter && !insideQuotes) {
+                count++;
+            }
+        }
+
+        if (count > highestCount) {
+            highestCount = count;
+            bestDelimiter = delimiter;
+        }
+    });
+
+    return bestDelimiter;
+}
+
+function parseCSV(text, delimiter) {
+    const rows = [];
+    let row = [];
+    let cell = "";
+    let insideQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+
+        if (char === '"') {
+            if (insideQuotes && text[i + 1] === '"') {
+                cell += '"';
+                i++;
+            } else {
+                insideQuotes = !insideQuotes;
+            }
+        } else if (char === delimiter && !insideQuotes) {
+            row.push(cell);
+            cell = "";
+        } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+            if (char === "\r" && text[i + 1] === "\n") i++;
+
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = "";
+        } else {
+            cell += char;
+        }
+    }
+
+    if (cell.length > 0 || row.length > 0) {
+        row.push(cell);
+        rows.push(row);
+    }
+
+    return rows;
+}
+
+function cleanCSV() {
+    const rawText = csvInput.value.replace(/^\uFEFF/, "");
+
+    if (!rawText.trim()) {
+        showMessage("Please upload or paste CSV data first.", "error");
+        return;
+    }
+
+    const delimiter = detectDelimiter(rawText);
+    let rows = parseCSV(rawText, delimiter);
+
+    if (rows.length === 0) {
+        showMessage("No CSV records found.", "error");
+        return;
+    }
+
+    const originalCount = rows.length - 1;
+
+if (document.getElementById("trimSpaces").checked) {
+    rows = rows.map(row => row.map(cell => cell.trim()));
+}
+
+    let emptyRemovedCount = 0;
+
+    if (document.getElementById("removeEmpty").checked) {
+        const before = rows.length;
+
+        rows = rows.filter(row =>
+            row.some(cell => cell.trim() !== "")
+        );
+
+        emptyRemovedCount = before - rows.length;
+    }
+
+    let duplicateRemovedCount = 0;
+
+    if (document.getElementById("removeDuplicates").checked) {
+        const seen = new Set();
+
+        const uniqueRows = rows.filter(row => {
+            const key = JSON.stringify(row);
+
+            if (seen.has(key)) return false;
+
+            seen.add(key);
+            return true;
+        });
+
+        duplicateRemovedCount = rows.length - uniqueRows.length;
+        rows = uniqueRows;
+    }
+
+    if (rows.length === 0) {
+        showMessage("No data remains after cleaning.", "error");
+        document.getElementById("results").style.display = "none";
+        return;
+    }
+
+    cleanedData = rows;
+
+    document.getElementById("originalRows").textContent = originalCount;
+    document.getElementById("cleanedRows").textContent = rows.length - 1;
+    document.getElementById("duplicatesRemoved").textContent = duplicateRemovedCount;
+    document.getElementById("emptyRemoved").textContent = emptyRemovedCount;
+
+    displayPreview(rows);
+
+    document.getElementById("results").style.display = "block";
+
+    showMessage("CSV cleaned successfully!", "success");
+}
+
+function displayPreview(rows) {
+    const table = document.getElementById("previewTable");
+
+    table.innerHTML = "";
+
+    const header = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+
+    rows[0].forEach(value => {
+        const th = document.createElement("th");
+        th.textContent = value;
+        headerRow.appendChild(th);
+    });
+
+    header.appendChild(headerRow);
+    table.appendChild(header);
+
+    const tbody = document.createElement("tbody");
+
+    rows.slice(1, 101).forEach(row => {
+        const tr = document.createElement("tr");
+
+        rows[0].forEach((_, index) => {
+            const td = document.createElement("td");
+            td.textContent = row[index] ?? "";
+            tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+}
+
+function downloadCSV() {
+    if (!cleanedData.length) return;
+
+    const csvContent = cleanedData.map(row =>
+        row.map(value => {
+            const text = String(value ?? "");
+
+            if (/[",\r\n]/.test(text)) {
+                return '"' + text.replace(/"/g, '""') + '"';
+            }
+
+            return text;
+        }).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "cleaned-data.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+function clearAll() {
+    csvInput.value = "";
+    fileInput.value = "";
+    cleanedData = [];
+
+    document.getElementById("results").style.display = "none";
+    document.getElementById("previewTable").innerHTML = "";
+
+    showMessage("", "");
+}
+
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = "message " + type;
+}
+</script>
+
+</body>
+</html>

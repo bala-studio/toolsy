@@ -1,0 +1,863 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Record Organizer | Toolsy</title>
+
+  <link rel="stylesheet" href="css/design-system.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-primary);
+      transition: background .25s ease, color .25s ease;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      min-height: 72px;
+      padding: 0 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-logo {
+      color: var(--color-primary);
+      font-size: 25px;
+      font-weight: 800;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 18px;
+    }
+
+    .navbar-link {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .navbar-link:hover {
+      color: var(--color-primary);
+    }
+
+    .theme-button {
+      background: var(--color-primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .theme-button:hover {
+      background: var(--color-primary-hover);
+    }
+
+    /* MAIN */
+    .main-container {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 20px 50px;
+    }
+
+    h1 {
+      font-size: 30px;
+      margin: 0 0 9px;
+    }
+
+    .subtitle,
+    .note {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .subtitle {
+      margin: 0 0 28px;
+    }
+
+    /* STATISTICS */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .stat strong {
+      color: var(--color-primary);
+      font-size: 27px;
+    }
+
+    /* PANELS */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 23px;
+      margin-bottom: 22px;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin: 0 0 20px;
+    }
+
+    /* FORM */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .field {
+      min-width: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    input::placeholder {
+      color: var(--muted);
+    }
+
+    input:focus,
+    select:focus {
+      outline: 2px solid var(--color-primary);
+      border-color: var(--color-primary);
+    }
+
+    /* BUTTONS */
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 17px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 3px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .primary {
+      background: var(--color-primary);
+      color: #fff;
+    }
+
+    .primary:hover {
+      background: var(--color-primary-hover);
+    }
+
+    .secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .secondary:hover {
+      opacity: .85;
+    }
+
+    .danger {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .danger:hover {
+      background: #b91c1c;
+    }
+
+    /* SEARCH AND TABLE */
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 17px;
+    }
+
+    .toolbar input {
+      flex: 1;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 850px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 14px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--color-primary);
+      font-weight: 700;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 7px;
+    }
+
+    .table-actions button {
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 10px;
+    }
+
+    .error,
+    .success {
+      display: none;
+      margin-top: 15px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .error {
+      color: #ef4444;
+    }
+
+    .success {
+      color: var(--color-primary);
+    }
+
+    .note {
+      font-size: 12px;
+      margin-top: 15px;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 750px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .navbar {
+        padding: 12px 20px;
+      }
+
+      .navbar-right {
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .navbar {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .navbar-logo {
+        font-size: 22px;
+      }
+
+      .navbar-right {
+        gap: 9px;
+      }
+
+      .navbar-link {
+        font-size: 12px;
+      }
+
+      .theme-button {
+        padding: 9px 11px;
+        font-size: 12px;
+      }
+
+      .main-container {
+        margin: 28px auto;
+        padding: 0 14px 35px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 17px;
+      }
+
+      .toolbar {
+        flex-direction: column;
+      }
+
+      h1 {
+        font-size: 25px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOOLSY NAVBAR -->
+  <header class="navbar">
+
+    <a href="index.html" class="navbar-logo">Toolsy.</a>
+
+    <nav class="navbar-right">
+      <a href="hr-management.html" class="navbar-link">
+        HR &amp; Management
+      </a>
+
+      <a href="index.html" class="navbar-link">
+        Home
+      </a>
+
+      <button type="button" class="theme-button" id="themeButton">
+        Switch Theme
+      </button>
+    </nav>
+
+  </header>
+
+  <main class="main-container">
+
+    <h1>Employee Record Organizer</h1>
+
+    <p class="subtitle">
+      Add, manage, search and export employee records in one place.
+    </p>
+
+    <!-- STATISTICS -->
+    <section class="stats">
+
+      <div class="stat">
+        <span>Total Employees</span>
+        <strong id="totalCount">0</strong>
+      </div>
+
+      <div class="stat">
+        <span>Active Employees</span>
+        <strong id="activeCount">0</strong>
+      </div>
+
+      <div class="stat">
+        <span>Inactive Employees</span>
+        <strong id="inactiveCount">0</strong>
+      </div>
+
+    </section>
+
+    <!-- EMPLOYEE FORM -->
+    <section class="panel">
+
+      <h2 id="formTitle">Add Employee</h2>
+
+      <form id="employeeForm">
+
+        <div class="grid">
+
+          <div class="field">
+            <label for="empId">Employee ID *</label>
+            <input id="empId" type="text" placeholder="EMP001" required>
+          </div>
+
+          <div class="field">
+            <label for="empName">Full Name *</label>
+            <input id="empName" type="text" placeholder="Employee name" required>
+          </div>
+
+          <div class="field">
+            <label for="empEmail">Email *</label>
+            <input id="empEmail" type="email" placeholder="employee@example.com" required>
+          </div>
+
+          <div class="field">
+            <label for="empPhone">Phone Number</label>
+            <input id="empPhone" type="tel" placeholder="Phone number">
+          </div>
+
+          <div class="field">
+            <label for="empDepartment">Department *</label>
+            <input id="empDepartment" type="text" placeholder="HR, IT, Finance..." required>
+          </div>
+
+          <div class="field">
+            <label for="empRole">Job Role *</label>
+            <input id="empRole" type="text" placeholder="Job title" required>
+          </div>
+
+          <div class="field">
+            <label for="empJoining">Joining Date *</label>
+            <input id="empJoining" type="date" required>
+          </div>
+
+          <div class="field">
+            <label for="empSalary">Monthly Salary (₹)</label>
+            <input id="empSalary" type="number" min="0" step="0.01" placeholder="25000">
+          </div>
+
+          <div class="field">
+            <label for="empStatus">Employment Status</label>
+            <select id="empStatus">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="actions">
+
+          <button class="primary" type="submit" id="saveButton">
+            Add Employee
+          </button>
+
+          <button class="secondary" type="button" id="clearButton">
+            Clear Form
+          </button>
+
+        </div>
+
+        <p class="error" id="errorMessage" role="alert"></p>
+        <p class="success" id="successMessage" role="status"></p>
+
+      </form>
+
+    </section>
+
+    <!-- EMPLOYEE RECORDS -->
+    <section class="panel">
+
+      <h2>Employee Records</h2>
+
+      <div class="toolbar">
+
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Search by ID, name, email or department..."
+        >
+
+        <button class="primary" type="button" id="exportButton">
+          Export CSV
+        </button>
+
+      </div>
+
+      <div class="table-wrap">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Employee ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Department</th>
+              <th>Job Role</th>
+              <th>Salary</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody id="employeeTable"></tbody>
+        </table>
+
+      </div>
+
+      <div class="empty" id="emptyMessage">
+        No employee records found. Add your first employee above.
+      </div>
+
+      <p class="note">
+        Records are stored locally in this browser. This demo is not a secure
+        database for confidential employee information.
+      </p>
+
+    </section>
+
+  </main>
+
+  <!-- THEME CONTROLLER -->
+  <script src="js/theme.js"></script>
+
+  <script>
+    // THEME SWITCH
+    document.getElementById("themeButton").addEventListener("click", () => {
+      ThemeController.toggle();
+    });
+
+    // EMPLOYEE STORAGE
+    const STORAGE_KEY = "toolsy_employee_records";
+
+    let employees = [];
+    let editingId = null;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      employees = Array.isArray(saved) ? saved : [];
+    } catch {
+      employees = [];
+    }
+
+    const form = document.getElementById("employeeForm");
+
+    // MESSAGES
+    function showMessage(message, isError = false) {
+      const error = document.getElementById("errorMessage");
+      const success = document.getElementById("successMessage");
+
+      error.style.display = "none";
+      success.style.display = "none";
+
+      const target = isError ? error : success;
+      target.textContent = message;
+      target.style.display = "block";
+    }
+
+    // SAVE RECORDS
+    function saveRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
+        return true;
+      } catch {
+        showMessage("Unable to save records in this browser.", true);
+        return false;
+      }
+    }
+
+    // RESET FORM
+    function resetForm() {
+      form.reset();
+      editingId = null;
+
+      document.getElementById("formTitle").textContent = "Add Employee";
+      document.getElementById("saveButton").textContent = "Add Employee";
+
+      document.getElementById("errorMessage").style.display = "none";
+      document.getElementById("successMessage").style.display = "none";
+    }
+
+    // ADD OR UPDATE EMPLOYEE
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const wasEditing = editingId !== null;
+
+      const record = {
+        id: document.getElementById("empId").value.trim(),
+        name: document.getElementById("empName").value.trim(),
+        email: document.getElementById("empEmail").value.trim(),
+        phone: document.getElementById("empPhone").value.trim(),
+        department: document.getElementById("empDepartment").value.trim(),
+        role: document.getElementById("empRole").value.trim(),
+        joining: document.getElementById("empJoining").value,
+        salary: document.getElementById("empSalary").value,
+        status: document.getElementById("empStatus").value
+      };
+
+      if (record.salary !== "" && Number(record.salary) < 0) {
+        showMessage("Salary cannot be negative.", true);
+        return;
+      }
+
+      const duplicate = employees.some(employee =>
+        employee.id.toLowerCase() === record.id.toLowerCase() &&
+        employee.id !== editingId
+      );
+
+      if (duplicate) {
+        showMessage("This Employee ID already exists.", true);
+        return;
+      }
+
+      if (wasEditing) {
+        const index = employees.findIndex(employee => employee.id === editingId);
+
+        if (index !== -1) {
+          employees[index] = record;
+        }
+      } else {
+        employees.push(record);
+      }
+
+      if (!saveRecords()) return;
+
+      renderEmployees();
+      resetForm();
+
+      showMessage(
+        wasEditing
+          ? "Employee updated successfully."
+          : "Employee added successfully."
+      );
+    });
+
+    // EDIT EMPLOYEE
+    function editEmployee(id) {
+      const employee = employees.find(item => item.id === id);
+      if (!employee) return;
+
+      editingId = id;
+
+      document.getElementById("empId").value = employee.id;
+      document.getElementById("empName").value = employee.name;
+      document.getElementById("empEmail").value = employee.email;
+      document.getElementById("empPhone").value = employee.phone;
+      document.getElementById("empDepartment").value = employee.department;
+      document.getElementById("empRole").value = employee.role;
+      document.getElementById("empJoining").value = employee.joining;
+      document.getElementById("empSalary").value = employee.salary;
+      document.getElementById("empStatus").value = employee.status;
+
+      document.getElementById("formTitle").textContent = "Edit Employee";
+      document.getElementById("saveButton").textContent = "Update Employee";
+
+      document.getElementById("errorMessage").style.display = "none";
+      document.getElementById("successMessage").style.display = "none";
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // DELETE EMPLOYEE
+    function deleteEmployee(id) {
+      const employee = employees.find(item => item.id === id);
+      if (!employee) return;
+
+      if (!confirm("Delete employee " + employee.name + "?")) return;
+
+      employees = employees.filter(item => item.id !== id);
+
+      if (!saveRecords()) return;
+
+      renderEmployees();
+      showMessage("Employee deleted successfully.");
+
+      if (editingId === id) {
+        resetForm();
+      }
+    }
+
+    // RENDER EMPLOYEE TABLE
+    function renderEmployees() {
+      const query = document.getElementById("searchInput")
+        .value.trim().toLowerCase();
+
+      const filtered = employees.filter(employee =>
+        [
+          employee.id,
+          employee.name,
+          employee.email,
+          employee.department,
+          employee.role
+        ].some(value =>
+          String(value || "").toLowerCase().includes(query)
+        )
+      );
+
+      document.getElementById("totalCount").textContent = employees.length;
+
+      document.getElementById("activeCount").textContent =
+        employees.filter(employee => employee.status === "Active").length;
+
+      document.getElementById("inactiveCount").textContent =
+        employees.filter(employee => employee.status === "Inactive").length;
+
+      const tbody = document.getElementById("employeeTable");
+      tbody.replaceChildren();
+
+      filtered.forEach(employee => {
+        const row = document.createElement("tr");
+
+        const values = [
+          employee.id,
+          employee.name,
+          employee.email,
+          employee.department,
+          employee.role,
+          employee.salary === ""
+            ? "—"
+            : "₹" + Number(employee.salary).toLocaleString("en-IN"),
+          employee.status
+        ];
+
+        values.forEach(value => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.appendChild(cell);
+        });
+
+        const actions = document.createElement("td");
+        const actionWrap = document.createElement("div");
+        actionWrap.className = "table-actions";
+
+        const edit = document.createElement("button");
+        edit.className = "primary";
+        edit.textContent = "Edit";
+        edit.addEventListener("click", () => editEmployee(employee.id));
+
+        const remove = document.createElement("button");
+        remove.className = "danger";
+        remove.textContent = "Delete";
+        remove.addEventListener("click", () => deleteEmployee(employee.id));
+
+        actionWrap.append(edit, remove);
+        actions.appendChild(actionWrap);
+        row.appendChild(actions);
+
+        tbody.appendChild(row);
+      });
+
+      document.getElementById("emptyMessage").style.display =
+        filtered.length ? "none" : "block";
+    }
+
+    // SEARCH
+    document.getElementById("searchInput")
+      .addEventListener("input", renderEmployees);
+
+    // CLEAR FORM
+    document.getElementById("clearButton")
+      .addEventListener("click", resetForm);
+
+    // EXPORT CSV
+    function exportCSV() {
+      if (employees.length === 0) {
+        showMessage("No employee records available to export.", true);
+        return;
+      }
+
+      const headers = [
+        "Employee ID",
+        "Full Name",
+        "Email",
+        "Phone",
+        "Department",
+        "Job Role",
+        "Joining Date",
+        "Monthly Salary",
+        "Status"
+      ];
+
+      const keys = [
+        "id", "name", "email", "phone",
+        "department", "role", "joining", "salary", "status"
+      ];
+
+      const escapeCSV = value =>
+        '"' + String(value ?? "").replace(/"/g, '""') + '"';
+
+      const rows = employees.map(employee =>
+        keys.map(key => escapeCSV(employee[key])).join(",")
+      );
+
+      const csv =
+        "\uFEFF" +
+        headers.map(escapeCSV).join(",") +
+        "\n" +
+        rows.join("\n");
+
+      const blob = new Blob([csv], {
+        type: "text/csv;charset=utf-8;"
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "toolsy-employee-records.csv";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      URL.revokeObjectURL(url);
+
+      showMessage("Employee records exported successfully.");
+    }
+
+    document.getElementById("exportButton")
+      .addEventListener("click", exportCSV);
+
+    // INITIAL LOAD
+    renderEmployees();
+  </script>
+
+</body>
+</html>

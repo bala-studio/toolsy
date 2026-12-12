@@ -1,0 +1,648 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text Compare | Toolsy</title>
+
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/homepage.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-primary, Inter, Arial, sans-serif);
+    }
+
+    .navbar {
+      width: 100%;
+      padding: 0 20px;
+    }
+
+    .navbar .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 72px;
+    }
+
+    .navbar .logo {
+      font-size: 26px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .navbar nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-left: auto;
+    }
+
+    .tool-container {
+      max-width: 1100px;
+      margin: 45px auto;
+      padding: 0 20px;
+    }
+
+    .page-heading {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .page-heading h1 {
+      color: var(--text, var(--dark-text));
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .page-heading p {
+      color: var(--muted, var(--dark-muted));
+      line-height: 1.6;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .editor-card,
+    .result-card,
+    .stats-card {
+      background: var(--card, var(--dark-card));
+      color: var(--text, var(--dark-text));
+      border: 1px solid var(--border, var(--dark-border));
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.25s ease, color 0.25s ease;
+      min-width: 0;
+    }
+
+    .section-label {
+      display: block;
+      color: var(--text, var(--dark-text));
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .editor-card textarea {
+      width: 100%;
+      min-height: 230px;
+      resize: vertical;
+      padding: 15px;
+      border: 1px solid var(--border, var(--dark-border));
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.6;
+      background: var(--surface, var(--dark-surface));
+      color: var(--text, var(--dark-text));
+      outline: none;
+    }
+
+    .editor-card textarea:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.12);
+    }
+
+    .editor-card textarea::placeholder {
+      color: var(--muted, var(--dark-muted));
+      opacity: 1;
+    }
+
+    .editor-info {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      color: var(--muted, var(--dark-muted));
+      font-size: 13px;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .action-btn {
+      border: 1px solid var(--color-primary);
+      background: var(--color-primary);
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+
+    .secondary-btn {
+      background: transparent;
+      color: var(--color-primary);
+      border: 1px solid var(--color-primary);
+    }
+
+    .secondary-btn:hover {
+      background: var(--color-primary);
+      color: #ffffff;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat-item {
+      padding: 16px;
+      border: 1px solid var(--border, var(--dark-border));
+      border-radius: 10px;
+      background: var(--surface, var(--dark-surface));
+      text-align: center;
+    }
+
+    .stat-item span {
+      display: block;
+      font-size: 13px;
+      color: var(--muted, var(--dark-muted));
+      margin-bottom: 8px;
+    }
+
+    .stat-item strong {
+      font-size: 23px;
+      color: var(--text, var(--dark-text));
+    }
+
+    .result-card h2,
+    .stats-card h2 {
+      font-size: 18px;
+      color: var(--text, var(--dark-text));
+      margin: 0 0 16px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--muted, var(--dark-muted));
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend i {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    .added-color {
+      background: #22c55e;
+    }
+
+    .removed-color {
+      background: #ef4444;
+    }
+
+    .unchanged-color {
+      background: #9ca3af;
+    }
+
+    .diff-output {
+      min-height: 150px;
+      padding: 16px;
+      border: 1px solid var(--border, var(--dark-border));
+      border-radius: 10px;
+      background: var(--surface, var(--dark-surface));
+      color: var(--text, var(--dark-text));
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .diff-output .added {
+      background: rgba(34, 197, 94, 0.2);
+      color: #16a34a;
+      text-decoration: none;
+      border-radius: 3px;
+    }
+
+    .diff-output .removed {
+      background: rgba(239, 68, 68, 0.2);
+      color: #dc2626;
+      text-decoration: line-through;
+      border-radius: 3px;
+    }
+
+    .diff-output .unchanged {
+      color: var(--text, var(--dark-text));
+    }
+
+    .empty-message {
+      color: var(--muted, var(--dark-muted));
+      text-align: center;
+      padding: 30px 10px;
+    }
+
+    @media (max-width: 750px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 650px) {
+      .navbar .container {
+        flex-wrap: wrap;
+        padding: 12px 0;
+      }
+
+      .navbar nav {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .editor-card,
+      .result-card,
+      .stats-card {
+        padding: 16px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+
+      .action-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="navbar">
+    <div class="container">
+
+      <a href="index.html" class="logo">Toolsy<span>.</span></a>
+
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="text-writing.html">Text & Writing Tools</a>
+        <button class="btn" id="theme-toggle" type="button">
+          Switch Theme
+        </button>
+      </nav>
+
+    </div>
+  </header>
+
+  <main class="tool-container">
+
+    <div class="page-heading">
+      <h1>Text Compare</h1>
+      <p>Compare two texts and identify the differences instantly.</p>
+    </div>
+
+    <div class="compare-grid">
+
+      <section class="editor-card">
+
+        <label class="section-label" for="original-text">
+          Original Text
+        </label>
+
+        <textarea
+          id="original-text"
+          placeholder="Enter original text here..."
+        ></textarea>
+
+        <div class="editor-info">
+          <span>Words: <strong id="original-words">0</strong></span>
+          <span>Characters: <strong id="original-chars">0</strong></span>
+        </div>
+
+      </section>
+
+      <section class="editor-card">
+
+        <label class="section-label" for="modified-text">
+          Modified Text
+        </label>
+
+        <textarea
+          id="modified-text"
+          placeholder="Enter modified text here..."
+        ></textarea>
+
+        <div class="editor-info">
+          <span>Words: <strong id="modified-words">0</strong></span>
+          <span>Characters: <strong id="modified-chars">0</strong></span>
+        </div>
+
+      </section>
+
+    </div>
+
+    <div class="action-buttons">
+      <button class="action-btn" id="compare-btn" type="button">
+        Compare Text
+      </button>
+
+      <button class="action-btn secondary-btn" id="clear-btn" type="button">
+        Clear All
+      </button>
+
+      <button class="action-btn secondary-btn" id="swap-btn" type="button">
+        Swap Texts
+      </button>
+    </div>
+
+    <section class="stats-card">
+
+      <h2>Comparison Summary</h2>
+
+      <div class="stats-grid">
+
+        <div class="stat-item">
+          <span>Added Words</span>
+          <strong id="added-count">0</strong>
+        </div>
+
+        <div class="stat-item">
+          <span>Removed Words</span>
+          <strong id="removed-count">0</strong>
+        </div>
+
+        <div class="stat-item">
+          <span>Unchanged Words</span>
+          <strong id="unchanged-count">0</strong>
+        </div>
+
+        <div class="stat-item">
+          <span>Difference</span>
+          <strong id="difference-count">0</strong>
+        </div>
+
+      </div>
+
+    </section>
+
+    <section class="result-card">
+
+      <h2>Difference Highlighting</h2>
+
+      <div class="legend">
+        <span><i class="added-color"></i> Added</span>
+        <span><i class="removed-color"></i> Removed</span>
+        <span><i class="unchanged-color"></i> Unchanged</span>
+      </div>
+
+      <div id="diff-output" class="diff-output">
+        <div class="empty-message">
+          Enter two texts and click Compare Text to see differences.
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="js/theme.js"></script>
+
+  <script>
+    const originalText = document.getElementById("original-text");
+    const modifiedText = document.getElementById("modified-text");
+    const diffOutput = document.getElementById("diff-output");
+
+    const originalWords = document.getElementById("original-words");
+    const originalChars = document.getElementById("original-chars");
+    const modifiedWords = document.getElementById("modified-words");
+    const modifiedChars = document.getElementById("modified-chars");
+
+    const addedCount = document.getElementById("added-count");
+    const removedCount = document.getElementById("removed-count");
+    const unchangedCount = document.getElementById("unchanged-count");
+    const differenceCount = document.getElementById("difference-count");
+
+    // Count words
+
+    function countWords(text) {
+      return text.trim() ? text.trim().split(/\s+/).length : 0;
+    }
+
+    // Update editor statistics
+
+    function updateEditorStats() {
+      originalWords.textContent = countWords(originalText.value);
+      originalChars.textContent = originalText.value.length;
+
+      modifiedWords.textContent = countWords(modifiedText.value);
+      modifiedChars.textContent = modifiedText.value.length;
+    }
+
+    originalText.addEventListener("input", updateEditorStats);
+    modifiedText.addEventListener("input", updateEditorStats);
+
+    // Escape HTML to prevent injected markup
+
+    function escapeHTML(text) {
+      return text.replace(/[&<>"']/g, char => {
+        const entities = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        };
+
+        return entities[char];
+      });
+    }
+
+    // Compare words using Longest Common Subsequence
+
+    function compareWords(oldWords, newWords) {
+      const rows = oldWords.length + 1;
+      const cols = newWords.length + 1;
+
+      const dp = Array.from(
+        { length: rows },
+        () => Array(cols).fill(0)
+      );
+
+      for (let i = 1; i < rows; i++) {
+        for (let j = 1; j < cols; j++) {
+          if (oldWords[i - 1] === newWords[j - 1]) {
+            dp[i][j] = dp[i - 1][j - 1] + 1;
+          } else {
+            dp[i][j] = Math.max(
+              dp[i - 1][j],
+              dp[i][j - 1]
+            );
+          }
+        }
+      }
+
+      const result = [];
+      let i = oldWords.length;
+      let j = newWords.length;
+
+      while (i > 0 && j > 0) {
+        if (oldWords[i - 1] === newWords[j - 1]) {
+          result.unshift({
+            type: "unchanged",
+            word: newWords[j - 1]
+          });
+          i--;
+          j--;
+        } else if (dp[i - 1][j] >= dp[i][j - 1]) {
+          result.unshift({
+            type: "removed",
+            word: oldWords[i - 1]
+          });
+          i--;
+        } else {
+          result.unshift({
+            type: "added",
+            word: newWords[j - 1]
+          });
+          j--;
+        }
+      }
+
+      while (i > 0) {
+        result.unshift({
+          type: "removed",
+          word: oldWords[i - 1]
+        });
+        i--;
+      }
+
+      while (j > 0) {
+        result.unshift({
+          type: "added",
+          word: newWords[j - 1]
+        });
+        j--;
+      }
+
+      return result;
+    }
+
+    // Compare Text
+
+    function compareText() {
+      const oldText = originalText.value;
+      const newText = modifiedText.value;
+
+      if (!oldText.trim() && !newText.trim()) {
+        alert("Please enter text in both fields.");
+        return;
+      }
+
+      const oldWords = oldText.match(/\S+/g) || [];
+      const newWords = newText.match(/\S+/g) || [];
+
+      const result = compareWords(oldWords, newWords);
+
+      let added = 0;
+      let removed = 0;
+      let unchanged = 0;
+
+      const html = result.map(item => {
+
+        if (item.type === "added") added++;
+        if (item.type === "removed") removed++;
+        if (item.type === "unchanged") unchanged++;
+
+        return `<span class="${item.type}">${escapeHTML(item.word)}</span>`;
+
+      }).join(" ");
+
+      addedCount.textContent = added;
+      removedCount.textContent = removed;
+      unchangedCount.textContent = unchanged;
+      differenceCount.textContent = added + removed;
+
+      diffOutput.innerHTML = html || '<div class="empty-message">No differences found.</div>';
+    }
+
+    document.getElementById("compare-btn").addEventListener("click", compareText);
+
+    // Clear All
+
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      originalText.value = "";
+      modifiedText.value = "";
+
+      addedCount.textContent = "0";
+      removedCount.textContent = "0";
+      unchangedCount.textContent = "0";
+      differenceCount.textContent = "0";
+
+      diffOutput.innerHTML = `
+        <div class="empty-message">
+          Enter two texts and click Compare Text to see differences.
+        </div>
+      `;
+
+      updateEditorStats();
+    });
+
+    // Swap Texts
+
+    document.getElementById("swap-btn").addEventListener("click", () => {
+      const temp = originalText.value;
+
+      originalText.value = modifiedText.value;
+      modifiedText.value = temp;
+
+      updateEditorStats();
+    });
+
+    // Theme Toggle
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      ThemeController.toggle();
+    });
+
+    updateEditorStats();
+  </script>
+
+</body>
+</html>

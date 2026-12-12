@@ -1,0 +1,700 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Convert length, weight, temperature, area, volume and speed with Toolsy Unit Converter.">
+
+    <title>Unit Converter | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/homepage.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Navbar */
+        .navbar .container {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            flex-wrap: nowrap !important;
+            gap: 12px;
+            min-height: 72px;
+        }
+
+        .navbar .logo {
+            flex-shrink: 0;
+            text-decoration: none;
+        }
+
+        .navbar nav {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: flex-end;
+            flex-wrap: nowrap;
+            gap: 14px;
+            margin-left: auto;
+        }
+
+        .navbar nav a {
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .navbar nav .btn {
+            white-space: nowrap;
+        }
+
+        /* Main Container */
+        .tool-container {
+            max-width: 850px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .tool-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .tool-header h1 {
+            margin-bottom: 10px;
+        }
+
+        .tool-header p {
+            color: var(--muted);
+        }
+
+        /* Converter Card */
+        .converter-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+        }
+
+        .field-group {
+            margin-bottom: 22px;
+        }
+
+        .field-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .converter-card select,
+        .converter-card input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--surface);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .converter-card select:focus,
+        .converter-card input:focus {
+            border-color: var(--color-primary);
+        }
+
+        .conversion-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            align-items: end;
+        }
+
+        .swap-container {
+            display: flex;
+            justify-content: center;
+            margin: 5px 0 22px;
+        }
+
+        .swap-btn {
+            width: 45px;
+            height: 45px;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            background: var(--surface);
+            color: var(--color-primary);
+            font-size: 22px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .swap-btn:hover {
+            background: var(--color-primary);
+            color: #FFFFFF;
+            transform: rotate(180deg);
+        }
+
+        /* Result */
+        .result-box {
+            margin-top: 10px;
+            padding: 22px;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+        }
+
+        .result-label {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: clamp(24px, 5vw, 34px);
+            font-weight: 800;
+            color: var(--color-primary);
+            overflow-wrap: anywhere;
+        }
+
+        .result-unit {
+            font-size: 14px;
+            color: var(--muted);
+            margin-top: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        /* Buttons */
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .secondary-btn {
+            padding: 10px 20px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--surface);
+            color: var(--text);
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .secondary-btn:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+
+        .message {
+            min-height: 22px;
+            margin-top: 14px;
+            font-size: 13px;
+        }
+
+        .success {
+            color: #10B981;
+        }
+
+        .error {
+            color: #EF4444;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 25px;
+            padding: 12px 22px;
+            background: #10B981;
+            color: #FFFFFF !important;
+            border-radius: 8px;
+            text-decoration: none !important;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .back-link:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            .conversion-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .converter-card {
+                padding: 20px;
+            }
+
+            .tool-container {
+                margin: 25px auto;
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar .container {
+                gap: 6px;
+            }
+
+            .navbar nav {
+                gap: 7px;
+            }
+
+            .navbar nav a {
+                font-size: 12px;
+            }
+
+            .navbar nav .btn {
+                padding: 8px 9px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="container">
+
+            <a href="index.html" class="logo">
+                Toolsy<span>.</span>
+            </a>
+
+            <nav>
+                <a href="utilities.html">General Utilities</a>
+                <a href="index.html">Home</a>
+
+                <button class="btn" id="theme-toggle" type="button">
+                    Switch Theme
+                </button>
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="tool-container">
+
+        <section class="tool-header">
+            <h1>Unit Converter</h1>
+            <p>Convert common measurement units quickly and easily.</p>
+        </section>
+
+        <section class="converter-card">
+
+            <div class="field-group">
+                <label for="category">Conversion Category</label>
+
+                <select id="category">
+                    <option value="length">Length</option>
+                    <option value="weight">Weight</option>
+                    <option value="temperature">Temperature</option>
+                    <option value="area">Area</option>
+                    <option value="volume">Volume</option>
+                    <option value="speed">Speed</option>
+                </select>
+            </div>
+
+            <div class="conversion-grid">
+
+                <div class="field-group">
+                    <label for="from-unit">From</label>
+                    <select id="from-unit"></select>
+                </div>
+
+                <div class="field-group">
+                    <label for="to-unit">To</label>
+                    <select id="to-unit"></select>
+                </div>
+
+            </div>
+
+            <div class="swap-container">
+                <button
+                    type="button"
+                    class="swap-btn"
+                    id="swap-btn"
+                    aria-label="Swap units"
+                    title="Swap units"
+                >⇅</button>
+            </div>
+
+            <div class="field-group">
+                <label for="input-value">Enter Value</label>
+
+                <input
+                    type="number"
+                    id="input-value"
+                    placeholder="Enter a value"
+                    step="any"
+                >
+            </div>
+
+            <div class="result-box">
+
+                <div class="result-label">Converted Result</div>
+
+                <div class="result-value" id="result-value">0</div>
+
+                <div class="result-unit" id="result-unit">
+                    Enter a value to convert
+                </div>
+
+            </div>
+
+            <div class="action-buttons">
+
+                <button class="btn" id="convert-btn" type="button">
+                    Convert
+                </button>
+
+                <button class="secondary-btn" id="copy-btn" type="button">
+                    Copy Result
+                </button>
+
+                <button class="secondary-btn" id="clear-btn" type="button">
+                    Clear
+                </button>
+
+            </div>
+
+            <p
+                id="message"
+                class="message"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+        </section>
+
+        <a href="utilities.html" class="back-link">
+            ← Back to General Utilities
+        </a>
+
+    </main>
+
+    <!-- Theme Script -->
+    <script src="js/theme.js"></script>
+
+    <script>
+        // =====================================
+        // TOOLSY - UNIT CONVERTER
+        // =====================================
+
+        const unitData = {
+
+            length: {
+                mm: 0.001,
+                cm: 0.01,
+                m: 1,
+                km: 1000,
+                inch: 0.0254,
+                feet: 0.3048,
+                mile: 1609.344
+            },
+
+            weight: {
+                mg: 0.000001,
+                g: 0.001,
+                kg: 1,
+                tonne: 1000,
+                pound: 0.45359237
+            },
+
+            area: {
+                "m²": 1,
+                "km²": 1000000,
+                "cm²": 0.0001,
+                hectare: 10000,
+                acre: 4046.8564224,
+                "ft²": 0.09290304
+            },
+
+            volume: {
+                ml: 0.001,
+                litre: 1,
+                "m³": 1000,
+                gallon: 3.785411784,
+                cup: 0.2365882365
+            },
+
+            speed: {
+                "m/s": 1,
+                "km/h": 0.2777777777778,
+                mph: 0.44704,
+                knot: 0.5144444444444
+            },
+
+            temperature: {
+                Celsius: "C",
+                Fahrenheit: "F",
+                Kelvin: "K"
+            }
+
+        };
+
+        // Elements
+        const category = document.getElementById("category");
+        const fromUnit = document.getElementById("from-unit");
+        const toUnit = document.getElementById("to-unit");
+        const inputValue = document.getElementById("input-value");
+        const resultValue = document.getElementById("result-value");
+        const resultUnit = document.getElementById("result-unit");
+        const message = document.getElementById("message");
+
+        // Message
+        function showMessage(text, type) {
+            message.textContent = text;
+            message.className = "message " + type;
+        }
+
+        // Number Formatting
+        function formatNumber(number) {
+
+            if (Object.is(number, -0)) {
+                number = 0;
+            }
+
+            return Number(number.toPrecision(12)).toLocaleString(
+                "en-US",
+                {
+                    maximumFractionDigits: 10,
+                    useGrouping: false
+                }
+            );
+        }
+
+        // Populate Units
+        function populateUnits() {
+
+            const selectedCategory = category.value;
+
+            const units = Object.keys(
+                unitData[selectedCategory]
+            );
+
+            fromUnit.innerHTML = "";
+            toUnit.innerHTML = "";
+
+            units.forEach(unit => {
+
+                fromUnit.add(new Option(unit, unit));
+                toUnit.add(new Option(unit, unit));
+
+            });
+
+            if (units.length > 1) {
+                toUnit.selectedIndex = 1;
+            }
+
+            convertValue();
+        }
+
+        // Temperature Conversion
+        function convertTemperature(value, from, to) {
+
+            let celsius;
+
+            if (from === "Celsius") {
+                celsius = value;
+            }
+
+            else if (from === "Fahrenheit") {
+                celsius = (value - 32) * 5 / 9;
+            }
+
+            else {
+                celsius = value - 273.15;
+            }
+
+            if (to === "Celsius") {
+                return celsius;
+            }
+
+            if (to === "Fahrenheit") {
+                return (celsius * 9 / 5) + 32;
+            }
+
+            return celsius + 273.15;
+        }
+
+        // Main Conversion
+        function convertValue() {
+
+            const value = inputValue.value.trim();
+
+            if (value === "") {
+
+                resultValue.textContent = "0";
+                resultUnit.textContent = "Enter a value to convert";
+
+                return;
+            }
+
+            const number = Number(value);
+
+            if (!Number.isFinite(number)) {
+
+                resultValue.textContent = "Invalid";
+                resultUnit.textContent = "Please enter a valid number";
+
+                showMessage("Please enter a valid number.", "error");
+
+                return;
+            }
+
+            const selectedCategory = category.value;
+            const from = fromUnit.value;
+            const to = toUnit.value;
+
+            let answer;
+
+            if (selectedCategory === "temperature") {
+
+                answer = convertTemperature(number, from, to);
+
+            }
+
+            else {
+
+                const units = unitData[selectedCategory];
+
+                answer = (number * units[from]) / units[to];
+
+            }
+
+            if (!Number.isFinite(answer)) {
+
+                resultValue.textContent = "Error";
+                resultUnit.textContent = "Conversion failed";
+
+                showMessage("Conversion failed.", "error");
+
+                return;
+            }
+
+            const formattedInput = formatNumber(number);
+            const formattedResult = formatNumber(answer);
+
+            resultValue.textContent = formattedResult;
+
+            resultUnit.textContent =
+                `${formattedInput} ${from} = ${formattedResult} ${to}`;
+
+            showMessage(
+                "Conversion completed successfully.",
+                "success"
+            );
+
+        }
+
+        // Category Change
+        category.addEventListener("change", populateUnits);
+
+        // Live Conversion
+        inputValue.addEventListener("input", convertValue);
+        fromUnit.addEventListener("change", convertValue);
+        toUnit.addEventListener("change", convertValue);
+
+        // Convert Button
+        document.getElementById("convert-btn")
+            .addEventListener("click", convertValue);
+
+        // Swap Units
+        document.getElementById("swap-btn")
+            .addEventListener("click", () => {
+
+                const previousFrom = fromUnit.value;
+
+                fromUnit.value = toUnit.value;
+                toUnit.value = previousFrom;
+
+                convertValue();
+
+            });
+
+        // Copy Result
+        document.getElementById("copy-btn")
+            .addEventListener("click", async () => {
+
+                if (inputValue.value.trim() === "") {
+
+                    showMessage(
+                        "Please enter a value first.",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                try {
+
+                    await navigator.clipboard.writeText(
+                        resultUnit.textContent
+                    );
+
+                    showMessage(
+                        "Result copied successfully!",
+                        "success"
+                    );
+
+                }
+
+                catch (error) {
+
+                    showMessage(
+                        "Copy failed. Please copy manually.",
+                        "error"
+                    );
+
+                }
+
+            });
+
+        // Clear
+        document.getElementById("clear-btn")
+            .addEventListener("click", () => {
+
+                inputValue.value = "";
+
+                resultValue.textContent = "0";
+
+                resultUnit.textContent =
+                    "Enter a value to convert";
+
+                showMessage(
+                    "Converter cleared.",
+                    "success"
+                );
+
+            });
+
+        // Theme Toggle
+        document.getElementById("theme-toggle")
+            .addEventListener("click", () => {
+
+                ThemeController.toggle();
+
+            });
+
+        // Initial Setup
+        populateUnits();
+
+    </script>
+
+</body>
+</html>

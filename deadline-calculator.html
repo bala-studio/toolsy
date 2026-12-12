@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deadline Calculator | Toolsy</title>
+<link rel="stylesheet" href="css/design-system.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+.container{width:min(1000px,92%);margin:auto}
+.navbar{padding:18px 0;border-bottom:1px solid var(--border)}
+.navbar .container{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{font-size:25px;font-weight:800;color:var(--text);text-decoration:none}
+.logo span{color:#10B981}
+nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+nav a{color:var(--text);text-decoration:none}
+button{cursor:pointer}
+#theme-toggle,.primary{background:#10B981;color:white;border:0;padding:11px 17px;border-radius:8px;font-weight:600}
+header.page-head{text-align:center;padding:42px 0 25px}
+.page-head h1{margin:0 0 10px;font-size:32px}
+.page-head p{color:var(--muted);margin:0}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:22px}
+h2{font-size:20px;margin:0 0 18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:7px}
+.field input,.field select{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+.field.full{grid-column:1/-1}
+.check-row{display:flex;align-items:center;gap:9px;margin-top:17px;color:var(--text);font-size:14px}
+.check-row input{width:17px;height:17px;accent-color:#10B981}
+.holiday-wrap{margin-top:14px;display:none}
+.holiday-wrap label{display:block;font-size:13px;font-weight:600;margin-bottom:7px}
+.holiday-wrap input{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)}
+.form-actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.secondary{padding:11px 17px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text)}
+.message{margin-top:12px;color:#ef4444;font-size:13px}
+.results{display:none}
+.result-main{text-align:center;padding:20px;border:1px solid var(--border);border-radius:12px;background:var(--bg);margin-bottom:16px}
+.result-main small{color:var(--muted)}
+.result-main strong{display:block;font-size:30px;margin-top:8px;color:#10B981}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:16px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:22px;margin-top:7px}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+@media(max-width:600px){.form-grid,.stats{grid-template-columns:1fr}.field.full{grid-column:auto}.navbar .container{flex-wrap:wrap}.page-head h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header class="navbar">
+<div class="container">
+<a href="index.html" class="logo">Toolsy<span>.</span></a>
+<nav>
+<a href="project-management.html">Project Management Tools</a>
+<a href="index.html">Home</a>
+<button id="theme-toggle" type="button">Switch Theme</button>
+</nav>
+</div>
+</header>
+
+<main class="container">
+<header class="page-head">
+<h1>Deadline Calculator</h1>
+<p>Calculate project deadlines and remaining working days.</p>
+</header>
+
+<section class="panel">
+<h2>Enter Project Details</h2>
+<form id="deadline-form">
+<div class="form-grid">
+<div class="field">
+<label for="start-date">Start Date *</label>
+<input type="date" id="start-date" required>
+</div>
+<div class="field">
+<label for="duration">Duration *</label>
+<input type="number" id="duration" min="1" max="100000" placeholder="e.g. 30" required>
+</div>
+<div class="field">
+<label for="duration-type">Duration Type</label>
+<select id="duration-type">
+<option value="calendar">Calendar Days</option>
+<option value="working">Working Days (Mon–Fri)</option>
+</select>
+</div>
+<div class="field">
+<label for="count-start">Start Date Counting</label>
+<select id="count-start">
+<option value="exclude">Start counting from next day</option>
+<option value="include">Include start date as Day 1</option>
+</select>
+</div>
+</div>
+
+<label class="check-row">
+<input type="checkbox" id="use-holidays">
+Exclude additional holidays
+</label>
+
+<div class="holiday-wrap" id="holiday-wrap">
+<label for="holidays">Holiday Dates (comma-separated, YYYY-MM-DD)</label>
+<input type="text" id="holidays" placeholder="2026-12-25, 2027-01-01">
+</div>
+
+<div class="form-actions">
+<button type="submit" class="primary">Calculate Deadline</button>
+<button type="reset" class="secondary" id="reset-button">Reset</button>
+</div>
+<div class="message" id="message" role="alert"></div>
+</form>
+</section>
+
+<section class="panel results" id="results">
+<h2>Deadline Summary</h2>
+<div class="result-main">
+<small>Project Deadline</small>
+<strong id="deadline-result">—</strong>
+</div>
+<div class="stats">
+<div class="stat"><small>Calendar Days</small><strong id="calendar-result">0</strong></div>
+<div class="stat"><small>Working Days</small><strong id="working-result">0</strong></div>
+<div class="stat"><small>Days Remaining</small><strong id="remaining-result">0</strong></div>
+</div>
+<p class="note" id="result-note"></p>
+</section>
+</main>
+
+<script src="js/theme.js"></script>
+<script>
+document.getElementById("theme-toggle").addEventListener("click",()=>ThemeController.toggle());
+
+const $=id=>document.getElementById(id);
+const form=$("deadline-form");
+
+function parseDate(value){
+ const parts=value.split("-").map(Number);
+ return new Date(parts[0],parts[1]-1,parts[2],12,0,0);
+}
+function formatDate(date){
+ return date.toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"});
+}
+function addDays(date,days){
+ const result=new Date(date);
+ result.setDate(result.getDate()+days);
+ return result;
+}
+function isWeekend(date){
+ return date.getDay()===0||date.getDay()===6;
+}
+function countWorkingDays(start,end,holidays){
+ let count=0;
+ const current=new Date(start);
+ while(current<=end){
+  const key=toISO(current);
+  if(!isWeekend(current)&&!holidays.has(key))count++;
+  current.setDate(current.getDate()+1);
+ }
+ return count;
+}
+function toISO(date){
+ const y=date.getFullYear();
+ const m=String(date.getMonth()+1).padStart(2,"0");
+ const d=String(date.getDate()).padStart(2,"0");
+ return `${y}-${m}-${d}`;
+}
+function getHolidays(){
+ const set=new Set();
+ if(!$("use-holidays").checked)return set;
+ const values=$("holidays").value.split(",").map(v=>v.trim()).filter(Boolean);
+ for(const value of values){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))throw new Error("Please enter holiday dates in YYYY-MM-DD format.");
+  const date=parseDate(value);
+  if(toISO(date)!==value)throw new Error("One or more holiday dates are invalid.");
+  set.add(value);
+ }
+ return set;
+}
+
+$("use-holidays").addEventListener("change",()=>{
+ $("holiday-wrap").style.display=$("use-holidays").checked?"block":"none";
+});
+
+form.addEventListener("submit",event=>{
+ event.preventDefault();
+ $("message").textContent="";
+ try{
+  const startValue=$("start-date").value;
+  const duration=Number($("duration").value);
+  if(!startValue||!Number.isInteger(duration)||duration<1||duration>100000){
+   throw new Error("Please enter a valid start date and duration (1–100000).");
+  }
+  const start=parseDate(startValue);
+  if(toISO(start)!==startValue)throw new Error("Please enter a valid start date.");
+
+  const holidays=getHolidays();
+  const type=$("duration-type").value;
+  const includeStart=$("count-start").value==="include";
+  let deadline=new Date(start);
+
+  if(type==="calendar"){
+   deadline=addDays(start,duration-(includeStart?1:0));
+  }else{
+   let counted=0;
+   let current=new Date(start);
+   if(!includeStart)current=addDays(current,1);
+   while(counted<duration){
+    const key=toISO(current);
+    if(!isWeekend(current)&&!holidays.has(key))counted++;
+    if(counted<duration)current=addDays(current,1);
+   }
+   deadline=current;
+  }
+
+  const calendarDays=Math.round((deadline-start)/86400000);
+  const workingDays=countWorkingDays(addDays(start,1),deadline,holidays);
+  const now=new Date();
+  const todayDate=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12);
+  const remaining=Math.ceil((new Date(deadline.getFullYear(),deadline.getMonth(),deadline.getDate(),12)-todayDate)/86400000);
+
+  $("deadline-result").textContent=formatDate(deadline);
+  $("calendar-result").textContent=calendarDays+1;
+  $("working-result").textContent=workingDays;
+  $("remaining-result").textContent=remaining<0?`${Math.abs(remaining)} days overdue`:remaining===0?"Due today":remaining;
+  $("result-note").textContent=`Duration: ${duration} ${type==="calendar"?"calendar days":"working days"}. ${includeStart?"Start date is included.":"Counting begins the day after the start date."}`;
+  $("results").style.display="block";
+ }catch(error){
+  $("results").style.display="none";
+  $("message").textContent=error.message;
+ }
+});
+
+form.addEventListener("reset",()=>{
+ setTimeout(()=>{
+  $("results").style.display="none";
+  $("message").textContent="";
+  $("holiday-wrap").style.display="none";
+ },0);
+});
+</script>
+</body>
+</html>

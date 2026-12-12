@@ -1,0 +1,281 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel Date Calculator | Toolsy</title>
+<link rel="stylesheet" href="css/design-system.css">
+<script src="js/theme.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg,#111827);color:var(--text,#f9fafb)}
+.navbar{min-height:75px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--border,#374151)}
+.navbar .logo{flex-shrink:0;font-size:28px;font-weight:800;letter-spacing:-1.2px;color:var(--text);text-decoration:none}
+.navbar .logo span{color:#10B981}
+.nav-links{display:flex;align-items:center;gap:22px}
+.nav-links a{color:var(--text);text-decoration:none;font-size:14px;font-weight:600}
+.nav-links a:hover{color:#10B981}
+.theme-btn{border:none;background:#10B981;color:white;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:700}
+.container{max-width:1000px;width:92%;margin:65px auto}
+.page-heading{text-align:center;margin-bottom:35px}
+.page-heading h1{font-size:36px;margin-bottom:10px}
+.page-heading p{color:var(--muted,#9ca3af);font-size:15px}
+.card{background:var(--card,#1f2937);border:1px solid var(--border,#374151);border-radius:14px;padding:25px;margin-bottom:22px}
+.card h2{font-size:19px;margin:0 0 20px}
+.date-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:9px}
+input[type=date]{width:100%;padding:13px;border:1px solid var(--border,#4b5563);border-radius:8px;background:var(--input-bg,var(--bg,#111827));color:var(--text,#f9fafb);font-size:14px;color-scheme:dark}
+body.light input[type=date]{color-scheme:light}
+.options{margin-top:20px}
+.checkbox-row{display:flex;align-items:center;gap:10px;margin:12px 0}
+.checkbox-row input{width:17px;height:17px;accent-color:#10B981}
+.checkbox-row label{margin:0}
+.btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{padding:12px 19px;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer}
+.primary{background:#10B981;color:white}
+.primary:hover{background:#059669}
+.secondary{background:#374151;color:white}
+.secondary:hover{background:#4b5563}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:22px}
+.stat{background:var(--bg,#111827);border:1px solid var(--border,#374151);border-radius:10px;padding:19px;text-align:center}
+.stat p{margin:0 0 9px;color:var(--muted,#9ca3af);font-size:13px}
+.stat h3{margin:0;font-size:25px;color:#10B981}
+.formula-box{background:var(--bg,#111827);border:1px solid var(--border,#374151);border-radius:9px;padding:15px;margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.formula-box code{color:#10B981;font-size:14px;overflow-wrap:anywhere}
+.copy-btn{background:#374151;color:white;border:0;padding:8px 12px;border-radius:7px;cursor:pointer}
+.status{margin-top:15px;font-size:14px;color:#10B981;font-weight:600}
+.error{color:#ef4444}
+.hidden{display:none}
+.note{color:var(--muted,#9ca3af);font-size:13px;line-height:1.6;margin-top:10px}
+@media(max-width:650px){.navbar{padding:15px 4%;flex-wrap:wrap}.nav-links{gap:12px;flex-wrap:wrap}.container{margin:40px auto}.page-heading h1{font-size:28px}.date-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.card{padding:18px}}
+</style>
+</head>
+
+<body>
+<nav class="navbar">
+<a href="index.html" class="logo">Toolsy<span>.</span></a>
+<div class="nav-links">
+<a href="index.html">Home</a>
+<a href="excel-office.html">Excel & Office</a>
+<button class="theme-btn" onclick="ThemeController.toggle()">Switch Theme</button>
+</div>
+</nav>
+
+<main class="container">
+<div class="page-heading">
+<h1>Excel Date Calculator</h1>
+<p>Calculate date differences, working days and weekends easily.</p>
+</div>
+
+<section class="card">
+<h2>Select Date Range</h2>
+
+<div class="date-grid">
+<div>
+<label for="startDate">Start Date</label>
+<input type="date" id="startDate">
+</div>
+<div>
+<label for="endDate">End Date</label>
+<input type="date" id="endDate">
+</div>
+</div>
+
+<div class="options">
+<div class="checkbox-row">
+<input type="checkbox" id="includeEnd" checked>
+<label for="includeEnd">Include end date in day count</label>
+</div>
+<div class="checkbox-row">
+<input type="checkbox" id="includeSaturday">
+<label for="includeSaturday">Count Saturday as a working day</label>
+</div>
+<div class="checkbox-row">
+<input type="checkbox" id="includeSunday">
+<label for="includeSunday">Count Sunday as a working day</label>
+</div>
+</div>
+
+<div class="btn-row">
+<button class="btn primary" onclick="calculateDates()">Calculate</button>
+<button class="btn secondary" onclick="resetCalculator()">Reset</button>
+</div>
+<div id="status" class="status hidden"></div>
+</section>
+
+<section id="resultSection" class="hidden">
+<div class="stats">
+<div class="stat">
+<p>Total Calendar Days</p>
+<h3 id="totalDays">0</h3>
+</div>
+<div class="stat">
+<p>Working Days</p>
+<h3 id="workingDays">0</h3>
+</div>
+<div class="stat">
+<p>Weekends</p>
+<h3 id="weekends">0</h3>
+</div>
+<div class="stat">
+<p>Total Weeks</p>
+<h3 id="totalWeeks">0</h3>
+</div>
+<div class="stat">
+<p>Approx. Months</p>
+<h3 id="totalMonths">0</h3>
+</div>
+<div class="stat">
+<p>Total Years</p>
+<h3 id="totalYears">0</h3>
+</div>
+</div>
+
+<section class="card">
+<h2>Excel Formulas</h2>
+<p class="note">Use these formulas in Excel. A2 should contain the start date and B2 the end date.</p>
+
+<div class="formula-box">
+<code id="daysFormula">=DAYS(B2,A2)</code>
+<button class="copy-btn" onclick="copyFormula('daysFormula')">Copy</button>
+</div>
+
+<div class="formula-box">
+<code id="networkFormula">=NETWORKDAYS(A2,B2)</code>
+<button class="copy-btn" onclick="copyFormula('networkFormula')">Copy</button>
+</div>
+</section>
+</section>
+</main>
+
+<script>
+function parseDate(value){
+    if(!value) return null;
+    const parts=value.split("-").map(Number);
+    if(parts.length!==3) return null;
+    const date=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]));
+    if(date.getUTCFullYear()!==parts[0] || date.getUTCMonth()!==parts[1]-1 || date.getUTCDate()!==parts[2]) return null;
+    return date;
+}
+
+function calculateDates(){
+    const start=parseDate(document.getElementById("startDate").value);
+    const end=parseDate(document.getElementById("endDate").value);
+    const status=document.getElementById("status");
+
+    if(!start || !end){
+        showStatus("Please select both start and end dates.",true);
+        return;
+    }
+
+    if(start>end){
+        showStatus("Start date must be earlier than or equal to end date.",true);
+        return;
+    }
+
+    const dayMs=86400000;
+    const difference=Math.round((end-start)/dayMs);
+    const includeEnd=document.getElementById("includeEnd").checked;
+    const includeSaturday=document.getElementById("includeSaturday").checked;
+    const includeSunday=document.getElementById("includeSunday").checked;
+
+    const totalDays=difference+(includeEnd?1:0);
+    let workingDays=0;
+    let weekendDays=0;
+
+    const count=difference+(includeEnd?1:0);
+
+    for(let i=0;i<count;i++){
+        const current=new Date(start.getTime()+i*dayMs);
+        const day=current.getUTCDay();
+
+        const isWorking =
+            (day!==0 && day!==6) ||
+            (day===6 && includeSaturday) ||
+            (day===0 && includeSunday);
+
+        if(isWorking){
+            workingDays++;
+        }else{
+            weekendDays++;
+        }
+    }
+
+    const years=end.getUTCFullYear()-start.getUTCFullYear();
+    const months=end.getUTCMonth()-start.getUTCMonth();
+    const dayDifference=end.getUTCDate()-start.getUTCDate();
+
+    let wholeMonths=years*12+months;
+    if(dayDifference<0) wholeMonths--;
+
+    const totalWeeks=(totalDays/7).toFixed(2);
+    const totalMonths=(totalDays/30.4375).toFixed(2);
+    const totalYears=(totalDays/365.25).toFixed(2);
+
+    document.getElementById("totalDays").textContent=totalDays;
+    document.getElementById("workingDays").textContent=workingDays;
+    document.getElementById("weekends").textContent=weekendDays;
+    document.getElementById("totalWeeks").textContent=totalWeeks;
+    document.getElementById("totalMonths").textContent=totalMonths;
+    document.getElementById("totalYears").textContent=totalYears;
+
+    document.getElementById("daysFormula").textContent =
+        includeEnd ? "=DAYS(B2,A2)+1" : "=DAYS(B2,A2)";
+
+    let networkFormula;
+
+if (includeSaturday && includeSunday) {
+    networkFormula = includeEnd
+        ? "=B2-A2+1"
+        : "=B2-A2";
+} else if (includeSaturday) {
+    networkFormula = includeEnd
+        ? "=NETWORKDAYS.INTL(A2,B2,11)"
+        : "=NETWORKDAYS.INTL(A2,B2,11)-IF(WEEKDAY(B2,2)<=6,1,0)";
+} else if (includeSunday) {
+    networkFormula = includeEnd
+        ? "=NETWORKDAYS.INTL(A2,B2,17)"
+        : "=NETWORKDAYS.INTL(A2,B2,17)-IF(WEEKDAY(B2,2)<>6,1,0)";
+} else {
+    networkFormula = includeEnd
+        ? "=NETWORKDAYS(A2,B2)"
+        : "=NETWORKDAYS(A2,B2)-IF(NETWORKDAYS(B2,B2)=1,1,0)";
+}
+
+    document.getElementById("networkFormula").textContent=networkFormula;
+    document.getElementById("resultSection").classList.remove("hidden");
+
+    showStatus("Date calculation completed successfully.");
+}
+
+function showStatus(message,isError=false){
+    const status=document.getElementById("status");
+    status.textContent=message;
+    status.classList.remove("hidden","error");
+    if(isError) status.classList.add("error");
+}
+
+async function copyFormula(id){
+    const formula=document.getElementById(id).textContent;
+    try{
+        await navigator.clipboard.writeText(formula);
+        showStatus("Formula copied successfully.");
+    }catch(error){
+        showStatus("Copy failed. Please select and copy the formula manually.",true);
+    }
+}
+
+function resetCalculator(){
+    document.getElementById("startDate").value="";
+    document.getElementById("endDate").value="";
+    document.getElementById("includeEnd").checked=true;
+    document.getElementById("includeSaturday").checked=false;
+    document.getElementById("includeSunday").checked=false;
+    document.getElementById("resultSection").classList.add("hidden");
+    document.getElementById("status").classList.add("hidden");
+}
+</script>
+</body>
+</html>

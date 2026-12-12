@@ -1,0 +1,423 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notice Period Calculator | Toolsy</title>
+
+  <link rel="stylesheet" href="css/design-system.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* NAVBAR */
+    .navbar {
+      width: 100%;
+      min-height: 72px;
+      padding: 14px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      color: #10b981;
+      font-size: 25px;
+      font-weight: 800;
+      text-decoration: none;
+      letter-spacing: -1px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-right a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav-right a:hover {
+      color: #10b981;
+    }
+
+    .theme-toggle {
+      background: #10b981;
+      color: #06281e;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 17px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .theme-toggle:hover {
+      background: #059669;
+    }
+
+    /* MAIN CONTENT */
+    .container {
+      max-width: 850px;
+      margin: 45px auto;
+      padding: 24px;
+    }
+
+    .header {
+      margin-bottom: 28px;
+    }
+
+    .header h1 {
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+    }
+
+    .calculator {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    input:focus {
+      outline: 2px solid #10b981;
+      border-color: #10b981;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .actions button {
+      border: 0;
+      border-radius: 9px;
+      padding: 13px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .calculate {
+      background: #10b981;
+      color: #06281e;
+      flex: 1;
+    }
+
+    .reset {
+      background: #4b5563;
+      color: white;
+    }
+
+    .results {
+      display: none;
+      margin-top: 25px;
+    }
+
+    .results h2 {
+      margin-bottom: 16px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .result-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 17px;
+      border-radius: 10px;
+    }
+
+    .result-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .result-card strong {
+      font-size: 20px;
+      color: #10b981;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      margin-top: 15px;
+      padding: 14px;
+      border-radius: 9px;
+      background: rgba(16, 185, 129, .12);
+    }
+
+    .error {
+      display: none;
+      color: #ef4444;
+      margin-top: 15px;
+    }
+
+    @media(max-width: 600px) {
+      .navbar {
+        padding: 14px 16px;
+        flex-wrap: wrap;
+      }
+
+      .nav-right {
+        gap: 13px;
+        flex-wrap: wrap;
+      }
+
+      .nav-right a {
+        font-size: 13px;
+      }
+
+      .theme-toggle {
+        padding: 9px 12px;
+        font-size: 12px;
+      }
+
+      .container {
+        margin: 15px auto;
+        padding: 15px;
+      }
+
+      .grid,
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .calculator {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="logo">Toolsy.</a>
+
+    <div class="nav-right">
+      <a href="hr-management.html">HR Management</a>
+      <a href="index.html">Home</a>
+      <button class="theme-toggle" id="theme-toggle" type="button">
+        Switch Theme
+      </button>
+    </div>
+  </nav>
+
+  <!-- CALCULATOR -->
+  <main class="container">
+
+    <div class="header">
+      <h1>Notice Period Calculator</h1>
+      <p class="subtitle">
+        Calculate your notice period, remaining days and expected last working day.
+      </p>
+    </div>
+
+    <section class="calculator">
+
+      <div class="grid">
+
+        <div class="field">
+          <label for="joiningDate">Joining Date</label>
+          <input type="date" id="joiningDate">
+        </div>
+
+        <div class="field">
+          <label for="resignationDate">Resignation Date</label>
+          <input type="date" id="resignationDate">
+        </div>
+
+        <div class="field">
+          <label for="noticePeriod">Notice Period (Days)</label>
+          <input type="number" id="noticePeriod" min="1" placeholder="Example: 90">
+        </div>
+
+        <div class="field">
+          <label for="servedDays">Notice Served (Days)</label>
+          <input type="number" id="servedDays" min="0" placeholder="Example: 30" value="0">
+        </div>
+
+      </div>
+
+      <div class="actions">
+        <button class="calculate" onclick="calculateNotice()">Calculate</button>
+        <button class="reset" onclick="resetCalculator()">Reset</button>
+      </div>
+
+      <p class="error" id="errorMessage"></p>
+
+      <div class="results" id="results">
+
+        <h2>Notice Period Summary</h2>
+
+        <div class="result-grid">
+
+          <div class="result-card">
+            <span>Total Notice Period</span>
+            <strong id="totalResult">—</strong>
+          </div>
+
+          <div class="result-card">
+            <span>Notice Served</span>
+            <strong id="servedResult">—</strong>
+          </div>
+
+          <div class="result-card">
+            <span>Remaining Days</span>
+            <strong id="remainingResult">—</strong>
+          </div>
+
+          <div class="result-card">
+            <span>Expected Last Working Day</span>
+            <strong id="lastDayResult">—</strong>
+          </div>
+
+        </div>
+
+        <div class="status" id="statusResult"></div>
+
+      </div>
+    </section>
+  </main>
+
+  <script src="js/theme.js"></script>
+
+  <script>
+    // THEME SWITCH
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      ThemeController.toggle();
+    });
+
+    // NOTICE PERIOD CALCULATOR
+    function calculateNotice() {
+
+      const joining = document.getElementById("joiningDate").value;
+      const resignation = document.getElementById("resignationDate").value;
+      const notice = Number(document.getElementById("noticePeriod").value);
+      const served = Number(document.getElementById("servedDays").value);
+
+      const error = document.getElementById("errorMessage");
+      const results = document.getElementById("results");
+
+      error.style.display = "none";
+      results.style.display = "none";
+
+      if (!joining || !resignation) {
+        return showError("Please select both Joining Date and Resignation Date.");
+      }
+
+      if (resignation < joining) {
+        return showError("Resignation Date cannot be before Joining Date.");
+      }
+
+      if (!Number.isInteger(notice) || notice <= 0) {
+        return showError("Please enter a valid Notice Period greater than zero.");
+      }
+
+      if (!Number.isInteger(served) || served < 0) {
+        return showError("Notice Served must be zero or a positive whole number.");
+      }
+
+      if (served > notice) {
+        return showError("Notice Served cannot exceed the Total Notice Period.");
+      }
+
+      const [year, month, day] = resignation.split("-").map(Number);
+
+      const lastWorking = new Date(year, month - 1, day);
+      lastWorking.setDate(lastWorking.getDate() + notice);
+
+      const remaining = notice - served;
+
+      const formatDate = date => date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+
+      document.getElementById("totalResult").textContent = notice + " days";
+      document.getElementById("servedResult").textContent = served + " days";
+      document.getElementById("remainingResult").textContent = remaining + " days";
+      document.getElementById("lastDayResult").textContent = formatDate(lastWorking);
+
+      document.getElementById("statusResult").textContent =
+        remaining === 0
+          ? "Notice period completed."
+          : remaining + " days of notice period remaining.";
+
+      results.style.display = "block";
+    }
+
+    function showError(message) {
+      const error = document.getElementById("errorMessage");
+      error.textContent = message;
+      error.style.display = "block";
+    }
+
+    function resetCalculator() {
+
+      document.getElementById("joiningDate").value = "";
+      document.getElementById("resignationDate").value = "";
+      document.getElementById("noticePeriod").value = "";
+      document.getElementById("servedDays").value = "0";
+
+      document.getElementById("results").style.display = "none";
+      document.getElementById("errorMessage").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>

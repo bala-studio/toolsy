@@ -1,0 +1,455 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Document Word Counter | Toolsy</title>
+<link rel="stylesheet" href="css/design-system.css">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 72px;
+    flex-wrap: wrap;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1.2px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.logo span { color: #10B981; }
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.nav-links a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.theme-btn, .primary-btn, .secondary-btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.theme-btn, .primary-btn {
+    background: #10B981;
+    color: white;
+}
+
+.secondary-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+main { padding: 45px 0 70px; }
+
+.heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.heading h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+.heading p {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px;
+    margin-bottom: 22px;
+}
+
+.upload-box {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 35px 20px;
+    text-align: center;
+}
+
+.upload-box p {
+    color: var(--muted);
+    margin-bottom: 18px;
+}
+
+input[type="file"] { display: none; }
+
+textarea {
+    width: 100%;
+    min-height: 230px;
+    resize: vertical;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    line-height: 1.6;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: #10B981;
+}
+
+.file-info {
+    margin-top: 15px;
+    font-size: 13px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.stat-card {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0 0 10px;
+}
+
+.stat-card h2 {
+    font-size: 27px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    margin-top: 16px;
+    color: #10B981;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media(max-width:600px) {
+    .heading h1 { font-size: 28px; }
+    .nav-links { gap: 12px; }
+    .panel { padding: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="container">
+    <nav class="navbar">
+        <a href="index.html" class="logo">Toolsy<span>.</span></a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="pdf-documents.html">PDF & Documents</a>
+            <button class="theme-btn" onclick="ThemeController.toggle()">Switch Theme</button>
+        </div>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <h1>Document Word Counter</h1>
+        <p>Count words, characters and paragraphs in your documents.<br>
+        Upload PDF, DOCX or TXT files, or paste your text.</p>
+    </section>
+
+    <section class="panel">
+        <div class="upload-box">
+            <h3>Upload Your Document</h3>
+            <p>Supported formats: PDF, DOCX and TXT</p>
+            <button class="primary-btn" type="button"
+                onclick="document.getElementById('fileInput').click()">
+                Choose Document
+            </button>
+            <input type="file" id="fileInput"
+                accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+            <div class="file-info" id="fileInfo">No document selected</div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h3>Text Content</h3>
+        <p class="muted">Extracted document text appears here. You can also paste or edit text manually.</p>
+
+        <textarea id="textInput"
+            placeholder="Paste or type your text here..."></textarea>
+
+        <div class="actions">
+            <button class="primary-btn" id="analyzeBtn">Analyze Text</button>
+            <button class="secondary-btn" id="copyBtn">Copy Text</button>
+            <button class="secondary-btn" id="clearBtn">Clear All</button>
+        </div>
+
+        <div class="status" id="status"></div>
+    </section>
+
+    <section class="panel">
+        <h3>Document Statistics</h3>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <p>Words</p>
+                <h2 id="words">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Characters</p>
+                <h2 id="characters">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Characters Without Spaces</p>
+                <h2 id="noSpaces">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Sentences</p>
+                <h2 id="sentences">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Paragraphs</p>
+                <h2 id="paragraphs">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Average Word Length</p>
+                <h2 id="average">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Reading Time</p>
+                <h2 id="reading">0 sec</h2>
+            </div>
+            <div class="stat-card">
+                <p>Speaking Time</p>
+                <h2 id="speaking">0 sec</h2>
+            </div>
+        </div>
+
+        <p class="muted" style="margin-top:18px;">
+            Reading time is estimated at 200 words per minute.
+            Speaking time is estimated at 130 words per minute.
+        </p>
+    </section>
+
+</main>
+
+<script src="js/theme.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const fileInput = document.getElementById("fileInput");
+const textInput = document.getElementById("textInput");
+const statusBox = document.getElementById("status");
+const fileInfo = document.getElementById("fileInfo");
+
+function formatTime(minutes) {
+    if (minutes <= 0) return "0 sec";
+    const totalSeconds = Math.ceil(minutes * 60);
+
+    if (totalSeconds < 60) return totalSeconds + " sec";
+
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+
+    return secs ? `${mins} min ${secs} sec` : `${mins} min`;
+}
+
+function analyzeText() {
+    const text = textInput.value;
+    const trimmed = text.trim();
+
+    const words = trimmed
+        ? trimmed.split(/\s+/u).filter(Boolean)
+        : [];
+
+    const wordCount = words.length;
+    const characterCount = text.length;
+    const noSpacesCount = text.replace(/\s/g, "").length;
+
+    const sentenceCount = trimmed
+        ? (trimmed.match(/[.!?]+(?=\s|$)/g) || []).length
+        : 0;
+
+    const paragraphCount = trimmed
+        ? trimmed.split(/\n\s*\n/).filter(p => p.trim()).length
+        : 0;
+
+    const totalWordLength = words.reduce(
+        (sum, word) => sum + Array.from(word).length, 0
+    );
+
+    const average = wordCount
+        ? (totalWordLength / wordCount).toFixed(2)
+        : "0";
+
+    document.getElementById("words").textContent = wordCount;
+    document.getElementById("characters").textContent = characterCount;
+    document.getElementById("noSpaces").textContent = noSpacesCount;
+    document.getElementById("sentences").textContent = sentenceCount;
+    document.getElementById("paragraphs").textContent = paragraphCount;
+    document.getElementById("average").textContent = average;
+    document.getElementById("reading").textContent =
+        formatTime(wordCount / 200);
+    document.getElementById("speaking").textContent =
+        formatTime(wordCount / 130);
+}
+
+async function extractPDF(file) {
+    const buffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({
+        data: new Uint8Array(buffer)
+    }).promise;
+
+    const pages = [];
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+        statusBox.textContent =
+            `Extracting PDF page ${i} of ${pdf.numPages}...`;
+
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+
+        pages.push(content.items.map(item => item.str).join(" "));
+    }
+
+    return pages.join("\n\n");
+}
+
+async function extractDOCX(file) {
+    const buffer = await file.arrayBuffer();
+    const result = await mammoth.extractRawText({ arrayBuffer: buffer });
+    return result.value;
+}
+
+fileInput.addEventListener("change", async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    if (!["pdf", "docx", "txt"].includes(extension)) {
+        statusBox.textContent = "Unsupported file format.";
+        return;
+    }
+
+    fileInfo.textContent = `${file.name} • ${(file.size / 1024).toFixed(1)} KB`;
+    statusBox.textContent = "Reading document...";
+
+    try {
+        let extractedText = "";
+
+        if (extension === "pdf") {
+            extractedText = await extractPDF(file);
+        } else if (extension === "docx") {
+            extractedText = await extractDOCX(file);
+        } else {
+            extractedText = await file.text();
+        }
+
+        textInput.value = extractedText;
+        analyzeText();
+
+        statusBox.textContent = extractedText.trim()
+            ? "Document loaded and analyzed successfully!"
+            : "No readable text found in this document.";
+
+    } catch (error) {
+        console.error(error);
+        statusBox.textContent =
+            "Could not read this document. Please try another file.";
+    }
+});
+
+document.getElementById("analyzeBtn").addEventListener("click", () => {
+    analyzeText();
+    statusBox.textContent = "Text analyzed successfully!";
+});
+
+textInput.addEventListener("input", analyzeText);
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+    try {
+        await navigator.clipboard.writeText(textInput.value);
+        statusBox.textContent = "Text copied successfully!";
+    } catch (error) {
+        statusBox.textContent = "Copy failed. Please select and copy manually.";
+    }
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+    textInput.value = "";
+    fileInput.value = "";
+    fileInfo.textContent = "No document selected";
+    analyzeText();
+    statusBox.textContent = "";
+});
+
+analyzeText();
+</script>
+
+</body>
+</html>

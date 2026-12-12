@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Text & Writing Tools | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/homepage.css">
+
+    <style>
+        /* Navbar - JSON Formatter Design */
+
+        .navbar .container {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            flex-wrap: nowrap !important;
+            gap: 12px;
+            min-height: 72px;
+        }
+
+        .navbar .logo {
+            flex-shrink: 0;
+            text-decoration: none;
+        }
+
+        .navbar nav {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: flex-end;
+            flex-wrap: nowrap;
+            gap: 14px;
+            margin-left: auto;
+        }
+
+        .navbar nav a {
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .navbar nav .btn {
+            white-space: nowrap;
+        }
+
+        /* Category Hero */
+
+        .category-hero {
+            padding: 65px 20px 35px;
+            text-align: center;
+        }
+
+        .category-hero h1 {
+            font-size: clamp(30px, 5vw, 46px);
+            margin-bottom: 12px;
+        }
+
+        .category-hero p {
+            color: var(--muted);
+        }
+
+        .category-search {
+            max-width: 550px;
+            margin: 25px auto;
+        }
+
+        /* Tool Cards */
+
+        .category-tools {
+            padding: 25px 20px 70px;
+        }
+
+        .category-tools .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .category-tools .tool-card {
+            display: block;
+            padding: 24px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .category-tools .tool-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--color-primary);
+        }
+
+        .category-tools .tool-card h3 {
+            margin-bottom: 10px;
+        }
+
+        .category-tools .tool-card p {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* Mobile */
+
+        @media (max-width: 480px) {
+            .navbar .container {
+                gap: 6px;
+            }
+
+            .navbar nav {
+                gap: 7px;
+            }
+
+            .navbar nav a {
+                font-size: 12px;
+            }
+
+            .navbar nav .btn {
+                padding: 8px 9px;
+                font-size: 11px;
+            }
+
+            .category-tools {
+                padding: 20px 15px 50px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="container">
+
+            <a href="index.html" class="logo">
+                Toolsy<span>.</span>
+            </a>
+
+            <nav>
+                <a href="text-writing.html">Text & Writing Tools</a>
+
+                <a href="index.html">Home</a>
+
+                <button class="btn" id="theme-toggle" type="button">
+                    Switch Theme
+                </button>
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+
+        <section class="category-hero">
+            <div class="container">
+
+                <h1>Text & Writing Tools</h1>
+
+                <p>
+                    Simple tools to count, format and compare text.
+                </p>
+
+                <div class="search-box category-search">
+                    <input
+                        type="search"
+                        id="category-search"
+                        placeholder="Search text tools..."
+                        aria-label="Search text tools"
+                    >
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Tool Cards -->
+        <section class="category-tools">
+            <div class="container">
+
+                <div class="tool-grid" id="category-tool-grid"></div>
+
+                <p id="no-results" hidden>No tools found.</p>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/theme.js"></script>
+
+    <script>
+        const grid = document.getElementById("category-tool-grid");
+        const searchInput = document.getElementById("category-search");
+        const noResults = document.getElementById("no-results");
+
+        const textTools = [
+            {
+                name: "Word Counter",
+                description: "Count words, characters, sentences and paragraphs in your text.",
+                link: "word-counter.html"
+            },
+            {
+                name: "Text Case Converter",
+                description: "Convert text into uppercase, lowercase, title case and more.",
+                link: "text-case-converter.html"
+            },
+            {
+                name: "Text Compare",
+                description: "Compare two texts and highlight added, removed and unchanged words.",
+                link: "text-compare.html"
+            }
+        ];
+
+        function displayTools() {
+
+            const query = searchInput.value.trim().toLowerCase();
+
+            const tools = textTools.filter(tool =>
+                tool.name.toLowerCase().includes(query) ||
+                tool.description.toLowerCase().includes(query)
+            );
+
+            grid.innerHTML = tools.map(tool => `
+                <a href="${tool.link}" class="tool-card">
+                    <h3>${tool.name}</h3>
+                    <p>${tool.description}</p>
+                </a>
+            `).join("");
+
+            noResults.hidden = tools.length !== 0;
+        }
+
+        searchInput.addEventListener("input", displayTools);
+
+        document.getElementById("theme-toggle")
+            .addEventListener("click", () => {
+                ThemeController.toggle();
+            });
+
+        displayTools();
+
+    </script>
+
+</body>
+</html>

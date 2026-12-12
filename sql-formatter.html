@@ -1,0 +1,512 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Format SQL queries online with Toolsy.">
+    <title>SQL Formatter | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/homepage.css">
+
+    <style>
+        /* Navbar */
+        .navbar .container {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            flex-wrap: nowrap !important;
+            gap: 12px;
+            min-height: 72px;
+        }
+
+        .navbar .logo {
+            flex-shrink: 0;
+            text-decoration: none;
+        }
+
+        .navbar nav {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: flex-end;
+            flex-wrap: nowrap !important;
+            gap: 14px;
+            margin-left: auto;
+        }
+
+        .navbar nav a {
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .navbar nav .btn {
+            white-space: nowrap;
+        }
+
+        /* Main Container */
+        .tool-container {
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .tool-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .editor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .editor-panel {
+            min-width: 0;
+        }
+
+        .editor-panel h3 {
+            margin-bottom: 12px;
+        }
+
+        .sql-editor {
+            width: 100%;
+            min-height: 350px;
+            padding: 16px;
+            resize: vertical;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--text);
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.7;
+            outline: none;
+        }
+
+        .sql-editor:focus {
+            border-color: var(--color-primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .message {
+            margin-top: 15px;
+            min-height: 24px;
+            font-size: 14px;
+        }
+
+        .success {
+            color: #10B981;
+        }
+
+        .error {
+            color: #EF4444;
+        }
+
+        /* Back Buttons */
+        .back-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .back-link,
+        .back-home {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 22px;
+            background: #10B981;
+            color: #FFFFFF !important;
+            border-radius: 8px;
+            text-decoration: none !important;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .back-link:hover,
+        .back-home:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 700px) {
+            .editor-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sql-editor {
+                min-height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar .container {
+                gap: 6px;
+            }
+
+            .navbar nav {
+                gap: 7px;
+            }
+
+            .navbar nav a {
+                font-size: 12px;
+            }
+
+            .navbar nav .btn {
+                padding: 8px 9px;
+                font-size: 11px;
+            }
+
+            .tool-container {
+                padding: 15px;
+                margin: 30px auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="container">
+
+            <a href="index.html" class="logo">
+                Toolsy<span>.</span>
+            </a>
+
+            <nav>
+                <a href="developer.html">Developer Tools</a>
+                <a href="index.html">Home</a>
+
+                <button class="btn" id="theme-toggle" type="button">
+                    Switch Theme
+                </button>
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="tool-container">
+
+        <section class="tool-header">
+            <h1>SQL Formatter</h1>
+            <p>Format SQL queries with clean indentation and uppercase keywords.</p>
+        </section>
+
+        <section class="editor-grid">
+
+            <div class="editor-panel">
+                <h3>Input SQL</h3>
+
+                <textarea
+                    id="sql-input"
+                    class="sql-editor"
+                    placeholder="Paste your SQL query here..."
+                    spellcheck="false"
+                ></textarea>
+            </div>
+
+            <div class="editor-panel">
+                <h3>Formatted SQL</h3>
+
+                <textarea
+                    id="sql-output"
+                    class="sql-editor"
+                    placeholder="Formatted SQL will appear here..."
+                    readonly
+                    spellcheck="false"
+                ></textarea>
+            </div>
+
+        </section>
+
+        <div class="action-buttons">
+
+            <button class="btn" id="format-btn" type="button">
+                Format SQL
+            </button>
+
+            <button class="btn" id="copy-btn" type="button">
+                Copy Output
+            </button>
+
+            <button class="btn" id="clear-btn" type="button">
+                Clear
+            </button>
+
+        </div>
+
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+
+        <!-- Back Navigation -->
+        <div class="back-buttons">
+
+            <a href="developer.html" class="back-link">
+                ← Back to Developer Tools
+            </a>
+
+            <a href="index.html" class="back-home">
+                ← Back to Home
+            </a>
+
+        </div>
+
+    </main>
+
+    <script src="js/theme.js"></script>
+
+    <script>
+        const input = document.getElementById("sql-input");
+        const output = document.getElementById("sql-output");
+        const message = document.getElementById("message");
+
+        function showMessage(text, type) {
+            message.textContent = text;
+            message.className = "message " + type;
+        }
+
+        function formatSQL(sql) {
+
+            const protectedParts = [];
+
+            // Protect strings and comments before formatting.
+            function protect(value) {
+                const index = protectedParts.length;
+                protectedParts.push(value);
+                return `__TOOLSY_${index}__`;
+            }
+
+            let formatted = sql.trim();
+
+            formatted = formatted.replace(
+                /'(?:''|[^'])*'|"(?:\"\"|[^"])*"|--[^\n]*|\/\*[\s\S]*?\*\//g,
+                protect
+            );
+
+            // Normalize spaces.
+            formatted = formatted.replace(/[ \t\r\n]+/g, " ");
+
+            const keywords = [
+                "UNION ALL",
+                "LEFT OUTER JOIN",
+                "RIGHT OUTER JOIN",
+                "FULL OUTER JOIN",
+                "INNER JOIN",
+                "LEFT JOIN",
+                "RIGHT JOIN",
+                "FULL JOIN",
+                "GROUP BY",
+                "ORDER BY",
+                "INSERT INTO",
+                "DELETE FROM",
+                "CREATE TABLE",
+                "ALTER TABLE",
+                "DROP TABLE",
+                "PRIMARY KEY",
+                "FOREIGN KEY",
+                "NOT NULL",
+                "IS NOT NULL",
+                "IS NULL",
+                "SELECT",
+                "DISTINCT",
+                "FROM",
+                "WHERE",
+                "HAVING",
+                "LIMIT",
+                "OFFSET",
+                "VALUES",
+                "UPDATE",
+                "SET",
+                "UNION",
+                "JOIN",
+                "ON",
+                "AND",
+                "OR",
+                "AS",
+                "ASC",
+                "DESC",
+                "LIKE",
+                "BETWEEN",
+                "IN",
+                "CASE",
+                "WHEN",
+                "THEN",
+                "ELSE",
+                "END"
+            ];
+
+            const sortedKeywords = [...keywords].sort(
+                (a, b) => b.length - a.length
+            );
+
+            sortedKeywords.forEach(keyword => {
+
+                const escaped = keyword.replace(
+                    /[.*+?^${}()|[\]\\]/g,
+                    "\\$&"
+                );
+
+                const regex = new RegExp(
+                    "(?<![\\w])" + escaped + "(?![\\w])",
+                    "gi"
+                );
+
+                formatted = formatted.replace(regex, keyword);
+            });
+
+            const majorClauses = [
+                "UNION ALL",
+                "LEFT OUTER JOIN",
+                "RIGHT OUTER JOIN",
+                "FULL OUTER JOIN",
+                "INNER JOIN",
+                "LEFT JOIN",
+                "RIGHT JOIN",
+                "FULL JOIN",
+                "GROUP BY",
+                "ORDER BY",
+                "INSERT INTO",
+                "DELETE FROM",
+                "CREATE TABLE",
+                "ALTER TABLE",
+                "DROP TABLE",
+                "SELECT",
+                "FROM",
+                "WHERE",
+                "HAVING",
+                "LIMIT",
+                "OFFSET",
+                "VALUES",
+                "UPDATE",
+                "SET",
+                "UNION"
+            ];
+
+            majorClauses.sort((a, b) => b.length - a.length);
+
+            majorClauses.forEach(clause => {
+
+                const escaped = clause.replace(
+                    /[.*+?^${}()|[\]\\]/g,
+                    "\\$&"
+                );
+
+                const regex = new RegExp(
+                    "\\s+" + escaped + "\\b",
+                    "g"
+                );
+
+                formatted = formatted.replace(regex, "\n" + clause);
+            });
+
+            // SELECT columns.
+            formatted = formatted.replace(
+                /^SELECT\s+/,
+                "SELECT\n    "
+            );
+
+            // Comma-separated columns.
+            formatted = formatted.replace(
+                /,\s*/g,
+                ",\n    "
+            );
+
+            // Conditions.
+            formatted = formatted.replace(
+                /\s+(AND|OR)\b/g,
+                "\n    $1"
+            );
+
+            // Put semicolon at the end.
+            formatted = formatted.replace(/\s*;\s*/g, ";");
+
+            // Preserve indentation while cleaning blank lines.
+            formatted = formatted
+                .split("\n")
+                .map(line => line.trimEnd())
+                .filter(line => line.trim().length > 0)
+                .join("\n");
+
+            // Restore protected strings and comments.
+            formatted = formatted.replace(
+                /__TOOLSY_(\d+)__/g,
+                (match, index) => protectedParts[Number(index)]
+            );
+
+            if (!formatted.endsWith(";")) {
+                formatted += ";";
+            }
+
+            return formatted;
+        }
+
+        // Format SQL
+        document.getElementById("format-btn").addEventListener("click", () => {
+
+            const sql = input.value.trim();
+
+            if (!sql) {
+                output.value = "";
+                showMessage("Please enter an SQL query first.", "error");
+                return;
+            }
+
+            try {
+                output.value = formatSQL(sql);
+                showMessage("SQL formatted successfully!", "success");
+            } catch (error) {
+                output.value = "";
+                showMessage("Unable to format SQL.", "error");
+            }
+
+        });
+
+        // Copy Output
+        document.getElementById("copy-btn").addEventListener("click", async () => {
+
+            if (!output.value) {
+                showMessage("There is no output to copy.", "error");
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(output.value);
+                showMessage("Output copied successfully!", "success");
+            } catch (error) {
+                showMessage("Copy failed. Please copy manually.", "error");
+            }
+
+        });
+
+        // Clear
+        document.getElementById("clear-btn").addEventListener("click", () => {
+
+            input.value = "";
+            output.value = "";
+
+            showMessage("Editor cleared.", "success");
+
+        });
+
+        // Theme
+        document.getElementById("theme-toggle").addEventListener("click", () => {
+            ThemeController.toggle();
+        });
+    </script>
+
+</body>
+</html>

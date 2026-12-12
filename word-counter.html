@@ -1,0 +1,492 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Counter | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/homepage.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, sans-serif;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            width: 100%;
+        }
+
+        .navbar .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: auto;
+            padding: 15px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .navbar .logo {
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+            color: var(--text);
+            margin-right: auto;
+            white-space: nowrap;
+        }
+
+        .navbar .logo span {
+            color: #10B981;
+        }
+
+        .navbar nav {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 24px;
+            margin-left: auto;
+        }
+
+        .navbar nav a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .navbar nav a:hover {
+            color: #10B981;
+        }
+
+        #theme-toggle {
+            white-space: nowrap;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* PAGE HEADER */
+        .page-header {
+            text-align: center;
+            padding: 55px 20px 30px;
+        }
+
+        .page-header h1 {
+            font-size: clamp(30px, 5vw, 42px);
+            margin-bottom: 12px;
+        }
+
+        .page-header p {
+            color: var(--muted);
+        }
+
+        /* TOOL CONTAINER */
+        .tool-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px 20px 70px;
+        }
+
+        .editor-card,
+        .stats-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+        }
+
+        .editor-card h2 {
+            font-size: 20px;
+            margin: 0 0 18px;
+        }
+
+        #text-input {
+            width: 100%;
+            min-height: 260px;
+            resize: vertical;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+            color: var(--text);
+            font: inherit;
+            font-size: 15px;
+            line-height: 1.7;
+            outline: none;
+        }
+
+        #text-input:focus {
+            border-color: #10B981;
+        }
+
+        /* BUTTONS */
+        .editor-actions {
+            display: flex;
+            justify-content: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 11px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s ease;
+        }
+
+        .primary-btn {
+            background: #10B981;
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background: #059669;
+        }
+
+        .secondary-btn {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .secondary-btn:hover {
+            border-color: #10B981;
+        }
+
+        /* STATISTICS BELOW BUTTONS */
+        .stats-card {
+            margin-top: 22px;
+        }
+
+        .stats-card h2 {
+            font-size: 20px;
+            margin: 0 0 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .stat-item {
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .reading-note {
+            margin-top: 16px;
+            padding: 15px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .reading-note strong {
+            color: var(--text);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 750px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            #text-input {
+                min-height: 230px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar .container {
+                padding: 14px 16px;
+                gap: 12px;
+            }
+
+            .navbar .logo {
+                font-size: 22px;
+            }
+
+            .navbar nav {
+                gap: 12px;
+            }
+
+            .navbar nav a {
+                font-size: 13px;
+            }
+
+            #theme-toggle {
+                font-size: 12px;
+                padding: 8px 10px;
+            }
+
+            .editor-card,
+            .stats-card {
+                padding: 17px;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-item {
+                padding: 13px;
+            }
+
+            .stat-value {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="container">
+
+            <a href="index.html" class="logo">
+                Toolsy<span>.</span>
+            </a>
+
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="text-writing.html">Text & Writing Tools</a>
+
+                <button class="btn" id="theme-toggle" type="button">
+                    Switch Theme
+                </button>
+            </nav>
+
+        </div>
+    </header>
+
+    <main>
+
+        <!-- PAGE HEADER -->
+        <section class="page-header">
+            <h1>Word Counter</h1>
+            <p>Count words, characters, sentences and more instantly.</p>
+        </section>
+
+        <!-- TOOL CONTAINER -->
+        <section class="tool-container">
+
+            <!-- TEXT EDITOR -->
+            <div class="editor-card">
+
+                <h2>Enter Your Text</h2>
+
+                <textarea
+                    id="text-input"
+                    placeholder="Start typing or paste your text here..."
+                    aria-label="Enter your text"
+                ></textarea>
+
+                <div class="editor-actions">
+
+                    <button class="action-btn primary-btn" id="clear-btn" type="button">
+                        Clear Text
+                    </button>
+
+                    <button class="action-btn secondary-btn" id="copy-btn" type="button">
+                        Copy Text
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- TEXT STATISTICS BELOW BUTTONS -->
+            <aside class="stats-card">
+
+                <h2>Text Statistics</h2>
+
+                <div class="stats-grid">
+
+                    <div class="stat-item">
+                        <div class="stat-label">Words</div>
+                        <div class="stat-value" id="word-count">0</div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-label">Characters</div>
+                        <div class="stat-value" id="char-count">0</div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-label">Characters Without Spaces</div>
+                        <div class="stat-value" id="char-no-space">0</div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-label">Sentences</div>
+                        <div class="stat-value" id="sentence-count">0</div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-label">Paragraphs</div>
+                        <div class="stat-value" id="paragraph-count">0</div>
+                    </div>
+
+                </div>
+
+                <div class="reading-note">
+                    Estimated Reading Time:
+                    <strong id="reading-time">0 min</strong>
+                </div>
+
+            </aside>
+
+        </section>
+
+    </main>
+
+    <script src="js/theme.js"></script>
+
+    <script>
+
+        const textInput = document.getElementById("text-input");
+
+        const wordCount = document.getElementById("word-count");
+        const charCount = document.getElementById("char-count");
+        const charNoSpace = document.getElementById("char-no-space");
+        const sentenceCount = document.getElementById("sentence-count");
+        const paragraphCount = document.getElementById("paragraph-count");
+        const readingTime = document.getElementById("reading-time");
+
+
+        // UPDATE TEXT STATISTICS
+        function updateCounts() {
+
+            const text = textInput.value;
+            const trimmedText = text.trim();
+
+            // WORD COUNT
+            const words = trimmedText
+                ? trimmedText.split(/\s+/u)
+                : [];
+
+            // PARAGRAPH COUNT
+            const paragraphs = trimmedText
+                ? trimmedText.split(/\n\s*\n/u).filter(p => p.trim().length > 0)
+                : [];
+
+            // SENTENCE COUNT
+            let sentenceTotal = 0;
+
+            paragraphs.forEach(paragraph => {
+
+                const parts = paragraph
+                    .split(/[.!?।]+/u)
+                    .filter(part => part.trim().length > 0);
+
+                sentenceTotal += parts.length;
+
+            });
+
+            // UPDATE VALUES
+            const wordTotal = words.length;
+
+            wordCount.textContent = wordTotal;
+            charCount.textContent = text.length;
+            charNoSpace.textContent = text.replace(/\s/g, "").length;
+            sentenceCount.textContent = sentenceTotal;
+            paragraphCount.textContent = paragraphs.length;
+
+            // READING TIME
+            const minutes = wordTotal === 0
+                ? 0
+                : Math.ceil(wordTotal / 200);
+
+            readingTime.textContent =
+                minutes === 1 ? "1 min" : `${minutes} min`;
+        }
+
+
+        // LIVE COUNTING
+        textInput.addEventListener("input", updateCounts);
+
+
+        // CLEAR TEXT
+        document.getElementById("clear-btn").addEventListener("click", () => {
+
+            textInput.value = "";
+            updateCounts();
+            textInput.focus();
+
+        });
+
+
+        // COPY TEXT
+        document.getElementById("copy-btn").addEventListener("click", async () => {
+
+            const text = textInput.value;
+
+            if (!text) {
+                alert("Please enter some text first.");
+                return;
+            }
+
+            try {
+
+                await navigator.clipboard.writeText(text);
+                alert("Text copied successfully!");
+
+            } catch (error) {
+
+                textInput.select();
+                document.execCommand("copy");
+                alert("Text copied!");
+
+            }
+
+        });
+
+
+        // THEME TOGGLE
+        document.getElementById("theme-toggle").addEventListener("click", () => {
+
+            ThemeController.toggle();
+
+        });
+
+
+        // INITIAL LOAD
+        updateCounts();
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,337 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Profiler | Toolsy</title>
+    <link rel="stylesheet" href="css/design-system.css">
+    <style>
+        .profiler-container {
+            max-width: 1100px;
+            margin: 85px auto 50px;
+            padding: 0 20px;
+        }
+        .page-heading { text-align: center; margin-bottom: 35px; }
+        .page-heading h1 { font-size: 36px; margin-bottom: 10px; }
+        .page-heading p { color: var(--muted); }
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+        textarea {
+            width: 100%;
+            min-height: 190px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--background);
+            color: var(--text);
+            resize: vertical;
+            font-family: monospace;
+        }
+        input[type="file"] { margin: 12px 0; color: var(--text); }
+        button {
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 18px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 6px 5px 6px 0;
+        }
+        .primary { background: #16a34a; color: white; }
+        .secondary { background: #64748b; color: white; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+        .stat {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+        }
+        .stat h2 { font-size: 27px; margin: 8px 0 0; }
+        .stat p { color: var(--muted); margin: 0; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        th { color: var(--muted); }
+        #results { display: none; }
+        @media(max-width:600px) {
+            .page-heading h1 { font-size: 28px; }
+            .panel { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav style="padding:18px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);">
+    <strong style="font-size:23px;">Toolsy</strong>
+    <div>
+        <a href="index.html" style="margin-right:15px;">Home</a>
+        <a href="data-analytics.html" style="margin-right:15px;">Data Analytics</a>
+        <button class="secondary" onclick="ThemeController.toggle()">Switch Theme</button>
+    </div>
+</nav>
+
+<main class="profiler-container">
+    <header class="page-heading">
+        <h1>Data Profiler</h1>
+        <p>Understand your dataset with detailed column statistics and data quality insights.</p>
+    </header>
+
+    <section class="panel">
+        <h2>Upload CSV File</h2>
+        <input type="file" id="fileInput" accept=".csv,text/csv">
+        <p style="color:var(--muted);">Or paste your CSV data below.</p>
+        <textarea id="csvInput" placeholder="Name,Age,Salary,City&#10;Arun,25,30000,Trichy&#10;Bala,22,25000,Chennai&#10;Kumar,30,35000,Trichy"></textarea>
+        <br>
+        <button class="primary" id="profileBtn">Generate Profile</button>
+        <button class="secondary" id="clearBtn">Clear</button>
+    </section>
+
+    <section id="results">
+        <div class="stats">
+            <div class="stat"><p>Total Rows</p><h2 id="totalRows">0</h2></div>
+            <div class="stat"><p>Total Columns</p><h2 id="totalColumns">0</h2></div>
+            <div class="stat"><p>Missing Values</p><h2 id="missingValues">0</h2></div>
+            <div class="stat"><p>Duplicate Rows</p><h2 id="duplicateRows">0</h2></div>
+        </div>
+
+        <section class="panel">
+            <h2>Column Profile Report</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Column</th>
+                            <th>Data Type</th>
+                            <th>Non-Empty</th>
+                            <th>Missing</th>
+                            <th>Unique</th>
+                            <th>Min</th>
+                            <th>Max</th>
+                            <th>Average</th>
+                        </tr>
+                    </thead>
+                    <tbody id="profileBody"></tbody>
+                </table>
+            </div>
+            <button class="primary" id="downloadBtn">Download Profile Report</button>
+        </section>
+    </section>
+</main>
+
+<script src="js/theme.js"></script>
+<script>
+const csvInput = document.getElementById("csvInput");
+const fileInput = document.getElementById("fileInput");
+let profileReport = [];
+
+function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let cell = "";
+    let quoted = false;
+
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+
+        if (char === '"') {
+            if (quoted && text[i + 1] === '"') {
+                cell += '"';
+                i++;
+            } else {
+                quoted = !quoted;
+            }
+        } else if (char === "," && !quoted) {
+            row.push(cell);
+            cell = "";
+        } else if ((char === "\n" || char === "\r") && !quoted) {
+            if (char === "\r" && text[i + 1] === "\n") i++;
+            row.push(cell);
+            if (row.some(value => value.trim() !== "")) rows.push(row);
+            row = [];
+            cell = "";
+        } else {
+            cell += char;
+        }
+    }
+
+    row.push(cell);
+    if (row.some(value => value.trim() !== "")) rows.push(row);
+    return rows;
+}
+
+fileInput.addEventListener("change", function() {
+    const file = this.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = event => csvInput.value = event.target.result;
+    reader.readAsText(file);
+});
+
+function isNumericColumn(values) {
+    const nonEmpty = values.filter(value => value.trim() !== "");
+    return nonEmpty.length > 0 &&
+        nonEmpty.every(value => Number.isFinite(Number(value)));
+}
+
+function generateProfile() {
+    const text = csvInput.value.trim();
+
+    if (!text) {
+        alert("Please upload or paste CSV data.");
+        return;
+    }
+
+    const rows = parseCSV(text);
+
+    if (rows.length < 2) {
+        alert("CSV must contain a header and at least one data row.");
+        return;
+    }
+
+    const headers = rows[0].map(header => header.trim());
+    const dataRows = rows.slice(1);
+    const totalRows = dataRows.length;
+
+    let missingTotal = 0;
+    let duplicateTotal = 0;
+    const seenRows = new Set();
+
+    dataRows.forEach(row => {
+        const key = JSON.stringify(row.map(value => value.trim()));
+
+        if (seenRows.has(key)) {
+            duplicateTotal++;
+        } else {
+            seenRows.add(key);
+        }
+    });
+
+    const body = document.getElementById("profileBody");
+    body.innerHTML = "";
+    profileReport = [];
+
+    headers.forEach((header, columnIndex) => {
+        const values = dataRows.map(row =>
+            (row[columnIndex] || "").trim()
+        );
+
+        const nonEmpty = values.filter(value => value !== "");
+        const missing = totalRows - nonEmpty.length;
+        const unique = new Set(nonEmpty).size;
+
+        missingTotal += missing;
+
+        let type = "Text";
+        let min = "-";
+        let max = "-";
+        let average = "-";
+
+        if (isNumericColumn(nonEmpty)) {
+            type = "Number";
+
+            const numbers = nonEmpty.map(Number);
+            min = Math.min(...numbers);
+            max = Math.max(...numbers);
+            average = (
+                numbers.reduce((sum, value) => sum + value, 0) /
+                numbers.length
+            ).toFixed(2);
+        }
+
+        const item = {
+            column: header,
+            type,
+            nonEmpty: nonEmpty.length,
+            missing,
+            unique,
+            min,
+            max,
+            average
+        };
+
+        profileReport.push(item);
+
+        const tr = document.createElement("tr");
+
+        [
+            item.column,
+            item.type,
+            item.nonEmpty,
+            item.missing,
+            item.unique,
+            item.min,
+            item.max,
+            item.average
+        ].forEach(value => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+        });
+
+        body.appendChild(tr);
+    });
+
+    document.getElementById("totalRows").textContent = totalRows;
+    document.getElementById("totalColumns").textContent = headers.length;
+    document.getElementById("missingValues").textContent = missingTotal;
+    document.getElementById("duplicateRows").textContent = duplicateTotal;
+
+    document.getElementById("results").style.display = "block";
+}
+
+document.getElementById("profileBtn").addEventListener("click", generateProfile);
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+    csvInput.value = "";
+    fileInput.value = "";
+    profileReport = [];
+    document.getElementById("results").style.display = "none";
+});
+
+document.getElementById("downloadBtn").addEventListener("click", () => {
+    if (!profileReport.length) return;
+
+    const headers = [
+        "Column", "Data Type", "Non-Empty", "Missing",
+        "Unique", "Min", "Max", "Average"
+    ];
+
+    const lines = [
+        headers,
+        ...profileReport.map(item => [
+            item.column, item.type, item.nonEmpty, item.missing,
+            item.unique, item.min, item.max, item.average
+        ])
+    ];
+
+    const csv = lines.map(row =>
+        row.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(",")
+    ).join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "data-profile-report.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+});
+</script>
+</body>
+</html>

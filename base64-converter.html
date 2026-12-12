@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Encode and decode Base64 text online with Toolsy.">
+    <title>Base64 Converter | Toolsy</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+
+    <style>
+        /* Navbar */
+        .navbar .container {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: nowrap;
+            gap: 12px;
+            min-height: 72px;
+        }
+
+        .navbar .logo {
+            flex-shrink: 0;
+            text-decoration: none;
+        }
+
+        .navbar nav {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-left: auto;
+        }
+
+        .navbar nav a {
+            white-space: nowrap;
+        }
+
+        /* Main Container */
+        .converter-container {
+            max-width: 1100px;
+            margin: 85px auto 50px;
+            padding: 20px;
+        }
+
+        .converter-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .converter-header h1 {
+            margin-bottom: 10px;
+        }
+
+        /* Editor Layout */
+        .converter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .converter-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+        .field-label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .converter-box textarea {
+            display: block;
+            width: 100%;
+            height: 350px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--text);
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .converter-box textarea:focus {
+            border-color: var(--color-primary);
+        }
+
+        .converter-box textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Buttons */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .action-btn {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            background: #10b981;
+            color: white;
+            font-weight: 600;
+            font-family: inherit;
+            transition: 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: #059669;
+        }
+
+        .action-btn.secondary {
+            background: #4b5563;
+        }
+
+        .action-btn.secondary:hover {
+            background: #374151;
+        }
+
+        .message {
+            min-height: 22px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .converter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .converter-container {
+                margin: 45px auto 30px;
+            }
+
+            .converter-box textarea {
+                height: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar .container {
+                gap: 6px;
+            }
+
+            .navbar nav {
+                gap: 7px;
+            }
+
+            .navbar nav a {
+                font-size: 12px;
+            }
+
+            .navbar nav .btn {
+                padding: 8px 9px;
+                font-size: 11px;
+            }
+
+            .converter-container {
+                padding: 15px;
+            }
+
+            .converter-box {
+                padding: 15px;
+            }
+
+            .actions {
+                gap: 8px;
+            }
+
+            .action-btn {
+                padding: 10px 13px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="container">
+
+            <a href="index.html" class="logo">
+                Toolsy<span>.</span>
+            </a>
+
+            <nav>
+                <a href="developer.html">Developer Tools</a>
+                <a href="index.html">Home</a>
+
+                <button class="btn" id="theme-toggle" type="button">
+                    Switch Theme
+                </button>
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="converter-container">
+
+        <section class="converter-header">
+            <h1>Base64 Converter</h1>
+            <p>Encode normal text into Base64 and decode Base64 back into readable text.</p>
+        </section>
+
+        <div class="converter-grid">
+
+            <!-- Input -->
+            <section class="converter-box">
+
+                <label class="field-label" for="input-text">
+                    Input Text
+                </label>
+
+                <textarea
+                    id="input-text"
+                    placeholder="Enter your text or Base64 content here..."
+                    spellcheck="false"
+                ></textarea>
+
+                <div class="actions">
+
+                    <button class="action-btn" id="encode-btn" type="button">
+                        Encode to Base64
+                    </button>
+
+                    <button class="action-btn" id="decode-btn" type="button">
+                        Decode from Base64
+                    </button>
+
+                    <button class="action-btn secondary" id="clear-btn" type="button">
+                        Clear
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- Output -->
+            <section class="converter-box">
+
+                <label class="field-label" for="output-text">
+                    Output
+                </label>
+
+                <textarea
+                    id="output-text"
+                    placeholder="Your result will appear here..."
+                    readonly
+                    spellcheck="false"
+                ></textarea>
+
+                <div class="actions">
+
+                    <button class="action-btn secondary" id="copy-btn" type="button">
+                        Copy Output
+                    </button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+
+    </main>
+
+    <!-- Theme -->
+    <script src="js/theme.js"></script>
+
+    <!-- Base64 Converter -->
+    <script>
+        const input = document.getElementById("input-text");
+        const output = document.getElementById("output-text");
+        const message = document.getElementById("message");
+
+        function showMessage(text, success = true) {
+            message.textContent = text;
+            message.style.color = success ? "#10b981" : "#ef4444";
+        }
+
+        // Encode
+        document.getElementById("encode-btn").addEventListener("click", () => {
+
+            const text = input.value;
+
+            if (!text) {
+                showMessage("Please enter some text first.", false);
+                return;
+            }
+
+            try {
+                const bytes = new TextEncoder().encode(text);
+                let binary = "";
+
+                bytes.forEach(byte => {
+                    binary += String.fromCharCode(byte);
+                });
+
+                output.value = btoa(binary);
+
+                showMessage("Text encoded successfully.");
+
+            } catch (error) {
+                output.value = "";
+                showMessage("Unable to encode this text.", false);
+            }
+
+        });
+
+        // Decode
+        document.getElementById("decode-btn").addEventListener("click", () => {
+
+            const encoded = input.value.trim();
+
+            if (!encoded) {
+                showMessage("Please enter Base64 content first.", false);
+                return;
+            }
+
+            try {
+                const binary = atob(encoded);
+
+                const bytes = Uint8Array.from(
+                    binary,
+                    char => char.charCodeAt(0)
+                );
+
+                const decodedText = new TextDecoder("utf-8", {
+                    fatal: true
+                }).decode(bytes);
+
+                output.value = decodedText;
+
+                showMessage("Base64 decoded successfully.");
+
+            } catch (error) {
+                output.value = "";
+
+                showMessage(
+                    "Invalid Base64 or unsupported text encoding.",
+                    false
+                );
+            }
+
+        });
+
+        // Copy
+        document.getElementById("copy-btn").addEventListener("click", async () => {
+
+            if (!output.value) {
+                showMessage("There is no output to copy.", false);
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(output.value);
+
+                showMessage("Output copied successfully.");
+
+            } catch (error) {
+                showMessage("Copy failed. Please copy manually.", false);
+            }
+
+        });
+
+        // Clear
+        document.getElementById("clear-btn").addEventListener("click", () => {
+
+            input.value = "";
+            output.value = "";
+
+            showMessage("Cleared.");
+
+        });
+
+        // Theme
+        document.getElementById("theme-toggle").addEventListener("click", () => {
+            ThemeController.toggle();
+        });
+
+    </script>
+
+</body>
+</html>
